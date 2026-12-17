@@ -1,0 +1,27 @@
+{
+  "name": "Suro Music",
+  "identifier": "app.suro.music.source",
+  "subtitle": "Official Suro Music iOS Releases",
+  "description": "Official SideStore & AltStore source for Suro Music.",
+  "tintColor": "#22E26A",
+  "apps": [
+    {
+      "name": "Suro Music",
+      "bundleIdentifier": "com.metrolist.MetrolistApp",
+      "developerName": "Suro",
+      "subtitle": "OLED Spatial Music Player",
+      "localizedDescription": "Ad-free OLED Black + Emerald music streaming app.",
+      "tintColor": "#22E26A",
+      "versions": [
+        {
+          "version": "14.1.1",
+          "date": "2026-12-17T23:01:53Z",
+          "localizedDescription": "Suro Music iOS release.",
+          "downloadURL": "https://github.com/Anshul8585/suro-releases/releases/download/v14.1.1/Suro-Music.ipa",
+          "size": 50963281,
+          "minOSVersion": "16.0"
+        }
+      ]
+    }
+  ]
+}
