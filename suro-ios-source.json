@@ -14,11 +14,11 @@
       "tintColor": "#22E26A",
       "versions": [
         {
-          "version": "14.1.1",
-          "date": "2026-12-17T23:01:53Z",
+          "version": "14.1.2",
+          "date": "2026-12-18T01:12:20Z",
           "localizedDescription": "Suro Music iOS release.",
-          "downloadURL": "https://github.com/Anshul8585/suro-releases/releases/download/v14.1.1/Suro-Music.ipa",
-          "size": 50963281,
+          "downloadURL": "https://github.com/Anshul8585/suro-releases/releases/download/v14.1.2/Suro-Music.ipa",
+          "size": 50972755,
           "minOSVersion": "16.0"
         }
       ]
