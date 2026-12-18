@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SURO — Hyper-Crafted Pure OLED Music Experience</title>
+  <meta name="description" content="Suro Music — Pure OLED Black music experience for Android & iOS. Zero ads, 60fps low-end engine, synced lyrics, offline vault, and 1-tap in-app auto-updates." />
+  <meta name="theme-color" content="#020303" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            oled: '#020303',
+            obsidian: '#060a07',
+            suro: '#22E26A',
+            suroBright: '#4AFF91',
+            suroDeep: '#0D8A3C',
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['SF Mono', 'JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --suro: #22E26A;
+      --suro-bright: #4AFF91;
+      --oled: #020303;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #020303;
+      color: #F2FCF5;
+      overflow-x: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #020303; }
+    ::-webkit-scrollbar-thumb { background: rgba(34, 226, 106, 0.42); border-radius: 999px; }
+
+    /* ================= OPENING CINEMA SPLASH (EXACT BETTER.HTML ENGINE) ================= */
+    #suro-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: #020303;
+      opacity: 1;
+      transform: scale(1);
+      will-change: opacity, transform;
+      transition: opacity 0.62s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #suro-splash.is-hidden {
+      opacity: 0;
+      transform: scale(1.1);
+      pointer-events: none;
+    }
+    #suro-splash.is-gone {
+      display: none;
+    }
+    #introCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* ================= FIXED 3D WEBGL + ATMOSPHERE ================= */
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cinema-grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(34, 226, 106, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 226, 106, 0.028) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(ellipse 72% 60% at 50% 42%, black 20%, transparent 82%);
+      -webkit-mask-image: radial-gradient(ellipse 72% 60% at 50% 42%, black 20%, transparent 82%);
+    }
+
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 85% 50% at 50% 0%, rgba(34, 226, 106, 0.11) 0%, transparent 62%),
+        radial-gradient(circle at 50% 50%, transparent 40%, rgba(2, 3, 3, 0.88) 100%);
+    }
+
+    #cursor-glow {
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 3;
+      background: radial-gradient(circle, rgba(34, 226, 106, 0.12) 0%, rgba(34, 226, 106, 0.03) 36%, transparent 68%);
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    /* Top Scroll Progress Rail */
+    #scroll-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      z-index: 90;
+      background: linear-gradient(90deg, #0D8A3C, #22E26A, #9DFFC2);
+      box-shadow: 0 0 18px rgba(34, 226, 106, 0.95);
+    }
+
+    /* Glass & Spotlight Surfaces */
+    .glass-panel {
+      background: linear-gradient(150deg, rgba(16, 26, 20, 0.64), rgba(4, 8, 6, 0.84));
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.085);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .holo-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(14, 23, 17, 0.72), rgba(4, 7, 5, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.4s ease;
+    }
+    .holo-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 226, 106, 0.19), transparent 58%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .holo-card:hover::before { opacity: 1; }
+    .holo-card:hover {
+      border-color: rgba(34, 226, 106, 0.42);
+      transform: translateY(-5px);
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.8), 0 0 38px rgba(34, 226, 106, 0.11);
+    }
+
+    /* Primary Emerald Button with Animated Shimmer */
+    .btn-suro {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #32F27C 0%, #19C95B 55%, #12A348 100%);
+      color: #021408;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      box-shadow: 0 0 40px rgba(34, 226, 106, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+    .btn-suro::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.52), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-suro:hover::after { left: 150%; }
+    .btn-suro:hover {
+      box-shadow: 0 0 60px rgba(34, 226, 106, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+    .btn-suro:active { transform: scale(0.96); }
+
+    /* Kinetic Marquee Ribbon */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 26s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Masked Kinetic Scroll Reveals */
+    .reveal-motion {
+      opacity: 0;
+      transform: translateY(38px) scale(0.985);
+      filter: blur(4px);
+      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-motion.in-view {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    /* ================= 3D HERO MONOLITH + EXPLODED SATELLITES ================= */
+    .hero-3d-wrap {
+      perspective: 1400px;
+    }
+    .hero-monolith {
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.12s ease-out;
+    }
+    .z-pop-1 { transform: translateZ(42px); }
+    .z-pop-2 { transform: translateZ(72px); }
+    .z-pop-3 { transform: translateZ(26px); }
+
+    /* ================= 4-ACT 3D SCROLL PHONE THEATRE ================= */
+    .phone-stage-3d {
+      perspective: 1600px;
+      perspective-origin: 50% 48%;
+    }
+    .phone-chassis {
+      position: relative;
+      width: 294px;
+      height: 604px;
+      transform-style: preserve-3d;
+      will-change: transform;
+      border-radius: 48px;
+      padding: 10px;
+      background: linear-gradient(145deg, #25332a 0%, #090d0a 45%, #17211a 100%);
+      box-shadow:
+        0 45px 100px rgba(0, 0, 0, 0.94),
+        0 0 85px rgba(34, 226, 106, 0.18),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.2),
+        inset 0 0 0 3.5px rgba(0, 0, 0, 0.9);
+    }
+    @media (max-width: 420px) {
+      .phone-chassis { width: 270px; height: 556px; border-radius: 44px; }
+    }
+
+    .phone-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 38px;
+      background: #000000;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .phone-glass-glare {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      pointer-events: none;
+      border-radius: 38px;
+      background: linear-gradient(128deg, rgba(255, 255, 255, 0.15) 0%, transparent 30%, transparent 72%, rgba(34, 226, 106, 0.09) 100%);
+    }
+
+    .act-screen {
+      position: absolute;
+      inset: 0;
+      padding: 46px 18px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .act-screen.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    /* Custom EQ Vertical Range Sliders */
+    .eq-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 112px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      outline: none;
+      transform: rotate(-90deg);
+      cursor: pointer;
+    }
+    .eq-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #22E26A;
+      box-shadow: 0 0 12px rgba(34, 226, 106, 0.85);
+      border: 2px solid #020303;
+    }
+    .eq-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #22E26A;
+      box-shadow: 0 0 12px rgba(34, 226, 106, 0.85);
+      border: 2px solid #020303;
+    }
+
+    /* Equalizer Bars */
+    .eq-bar {
+      width: 3px;
+      border-radius: 99px;
+      background: #22E26A;
+      animation: eqDance 0.85s ease-in-out infinite alternate;
+    }
+    .eq-paused .eq-bar {
+      animation-play-state: paused;
+      height: 4px !important;
+    }
+    @keyframes eqDance {
+      0% { height: 4px; opacity: 0.45; }
+      100% { height: 16px; opacity: 1; }
+    }
+
+    /* Floating Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      opacity: 0;
+      z-index: 150;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track, .eq-bar { animation: none !important; }
+      .reveal-motion { opacity: 1; transform: none; filter: none; }
+    }
+  </style>
+</head>
+<body class="bg-oled text-white antialiased selection:bg-suro/30 selection:text-white">
+
+  <!-- Scroll Progress Rail -->
+  <div id="scroll-rail"></div>
+
+  <!-- Fixed 3D WebGL Spatial Observatory -->
+  <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+  <div class="cinema-grid-overlay" aria-hidden="true"></div>
+  <div class="cinema-vignette" aria-hidden="true"></div>
+  <div id="cursor-glow" aria-hidden="true"></div>
+
+  <!-- ================= OPENING CINEMA SPLASH (SCULPTED SURO "S" ENGINE) ================= -->
+  <div id="suro-splash" role="dialog" aria-label="Suro Music Cinematic Opening">
+    <canvas id="introCanvas"></canvas>
+    <div class="fixed bottom-6 right-6 z-20 flex items-center gap-2">
+      <button id="splash-sound-btn" type="button" class="glass-panel px-3.5 py-2 rounded-full text-[11px] font-mono uppercase tracking-[0.18em] text-white/75 hover:text-suro hover:border-suro/50 transition-colors">
+        Audio: Off
+      </button>
+      <button id="splash-skip-btn" type="button" class="glass-panel px-4 py-2 rounded-full text-[11px] font-mono uppercase tracking-[0.18em] text-suro hover:bg-suro/15 transition-colors">
+        Enter ↗
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= FLOATING EDITORIAL HUD NAVBAR ================= -->
+  <header class="fixed top-4 left-0 right-0 z-50 px-3 sm:px-6">
+    <nav class="max-w-6xl mx-auto glass-panel rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2">
+      <a href="#hero" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-8 h-8 rounded-[10px] bg-gradient-to-br from-[#0e2617] to-[#040705] border border-suro/50 flex items-center justify-center shadow-[0_0_20px_rgba(34,226,106,0.35)] group-hover:scale-105 transition-transform">
+          <svg width="16" height="16" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M74 22C68 30 61 29 52 24C39 17 20 18 17 34C15 45 31 48 46 53C61 58 77 62 73 75C69 87 51 88 38 78C30 72 22 72 15 81" stroke="#22E26A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="font-black tracking-[0.14em] text-sm sm:text-base text-white">SURO</span>
+        <span id="nav-ver" class="hidden sm:inline-flex px-2 py-0.5 text-[10px] font-mono font-semibold rounded-full bg-suro/15 text-suro border border-suro/30">v14.1.2</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-7 text-xs font-mono uppercase tracking-[0.16em] text-white/65">
+        <a href="#theatre" class="hover:text-suro transition-colors">3D Showcase</a>
+        <a href="#download" class="hover:text-suro transition-colors">Download</a>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="replay-intro-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono text-white/70 hover:text-suro bg-white/5 hover:bg-suro/10 border border-white/10 transition-colors" title="Replay opening cinema">
+          <span>▶ Intro</span>
+        </button>
+        <button id="nav-audio-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-mono bg-white/5 hover:bg-white/10 border border-white/10 text-white/80 transition-colors">
+          <span id="nav-audio-dot" class="w-2 h-2 rounded-full bg-white/40"></span>
+          <span id="nav-audio-txt" class="hidden sm:inline">Synth</span>
+        </button>
+        <a href="#download" class="btn-suro px-4 py-1.5 rounded-full text-xs inline-flex items-center gap-1.5">
+          <span>Get App</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 4v12m0 0l-5-5m5 5l5-5M5 20h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Floating Vertical Scroll HUD (Desktop) -->
+  <aside class="hidden xl:flex fixed right-6 top-1/2 -translate-y-1/2 z-40 flex-col items-end gap-3 text-[10px] font-mono text-white/45 pointer-events-none">
+    <div id="hud-act-label" class="text-suro tracking-[0.22em] uppercase">01 · HERO</div>
+    <div class="w-[2px] h-24 bg-white/10 rounded-full overflow-hidden relative">
+      <div id="hud-scroll-fill" class="w-full bg-suro rounded-full transition-all duration-100" style="height: 12%"></div>
+    </div>
+    <div id="hud-pct-label">00%</div>
+  </aside>
+
+  <main class="relative z-10">
+
+    <!-- ================= SECTION 1: MONUMENTAL EDITORIAL HERO ================= -->
+    <section id="hero" class="min-h-[92vh] flex flex-col justify-center pt-24 pb-12 px-5 sm:px-8">
+      <div class="max-w-6xl mx-auto w-full grid lg:grid-cols-12 gap-12 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-7 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-panel text-[11px] font-mono uppercase tracking-[0.18em] text-suro mb-6">
+            <span class="w-2 h-2 rounded-full bg-suro animate-pulse shadow-[0_0_12px_#22E26A]"></span>
+            <span id="hero-badge-txt">Release v14.1.2 · Pure OLED Engine</span>
+          </div>
+
+          <h1 class="text-5xl sm:text-7xl xl:text-[84px] font-black tracking-[-0.04em] leading-[0.94] mb-6">
+            <span class="block text-white">PURE SOUND.</span>
+            <span class="block text-transparent bg-clip-text bg-gradient-to-r from-[#22E26A] via-[#7CFFAE] to-white">
+              ZERO NOISE.
+            </span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-white/65 max-w-xl mx-auto lg:mx-0 leading-relaxed mb-8">
+            An obsidian-grade music instrument built for uninterrupted listening. True `#000000` AMOLED depth, silky 60fps tuning for low-end devices, real-time synced lyrics, offline vault, and signed 1-tap in-app updates.
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3">
+            <a id="hero-apk-link"
+               href="https://github.com/Anshul8585/suro-releases/releases/latest/download/Suro-Music.apk"
+               class="magnetic-btn btn-suro px-7 py-4 rounded-full text-sm sm:text-base inline-flex items-center gap-2.5">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 00-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>
+              <span>Android (.apk)</span>
+            </a>
+
+            <a id="hero-ipa-link"
+               href="https://github.com/Anshul8585/suro-releases/releases/latest/download/Suro-Music.ipa"
+               class="magnetic-btn glass-panel px-7 py-4 rounded-full text-sm sm:text-base font-semibold text-white border border-white/20 hover:border-suro/60 hover:text-suro transition-colors inline-flex items-center gap-2.5">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3z"/></svg>
+              <span>iOS (.ipa)</span>
+            </a>
+
+            <a href="#theatre" class="magnetic-btn glass-panel px-5 py-4 rounded-full text-sm font-semibold text-white/80 hover:border-suro/50 transition-colors inline-flex items-center gap-2">
+              <span>3D Theatre</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 5v14m0 0l-6-6m6 6l6-6" stroke="#22E26A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+
+          <!-- Technical Specs Strip -->
+          <div class="mt-10 grid grid-cols-3 gap-3 max-w-md mx-auto lg:mx-0">
+            <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] px-3.5 py-3 text-left">
+              <div id="hero-stat-ver" class="text-base sm:text-lg font-mono font-bold text-white">v14.1.2</div>
+              <div class="text-[10px] font-mono uppercase tracking-wider text-white/45 mt-0.5">Live Build</div>
+            </div>
+            <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] px-3.5 py-3 text-left">
+              <div id="hero-stat-size" class="text-base sm:text-lg font-mono font-bold text-suro">Signed</div>
+              <div class="text-[10px] font-mono uppercase tracking-wider text-white/45 mt-0.5">Android &amp; iOS</div>
+            </div>
+            <div class="rounded-2xl bg-white/[0.03] border border-white/[0.07] px-3.5 py-3 text-left">
+              <div class="text-base sm:text-lg font-mono font-bold text-white">0 Ads</div>
+              <div class="text-[10px] font-mono uppercase tracking-wider text-white/45 mt-0.5">Forever Free</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: 3D Interactive Floating Glass Monolith Card -->
+        <div class="lg:col-span-5 hero-3d-wrap flex justify-center">
+          <div id="hero-monolith" class="hero-monolith w-full max-w-[360px] glass-panel rounded-[34px] p-5 border border-suro/25 shadow-[0_40px_100px_rgba(0,0,0,0.88),0_0_70px_rgba(34,226,106,0.14)]">
+            <!-- Top Status -->
+            <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-white/50 mb-4 z-pop-3">
+              <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-suro"></span> SURO SPATIAL</span>
+              <span id="hero-sync-status" class="text-suro">LIVE SYNC</span>
+            </div>
+
+            <!-- Artwork with Z-Depth Floating Badge -->
+            <div class="relative rounded-2xl overflow-hidden border border-white/10 aspect-square mb-5 shadow-[0_24px_60px_rgba(34,226,106,0.22)]">
+              <img src="data:image/webp;base64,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"
+                   alt="Suro Midnight Emerald Visual"
+                   class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent"></div>
+              <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between z-pop-1">
+                <div>
+                  <div class="text-[10px] font-mono uppercase tracking-[0.2em] text-suro">Now Mastering</div>
+                  <div class="text-lg font-extrabold text-white leading-tight">Midnight Emerald</div>
+                </div>
+                <button id="hero-play-btn" type="button" class="w-11 h-11 rounded-full bg-suro text-black flex items-center justify-center shadow-[0_0_24px_rgba(34,226,106,0.65)] hover:scale-105 transition-transform" aria-label="Play ambient preview">
+                  <svg class="play-svg-icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Floating Z+72px Telemetry Pill -->
+            <div class="z-pop-2 rounded-2xl bg-black/80 border border-suro/30 p-3.5 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="eq-sync flex items-end gap-[2.5px] h-4 eq-paused">
+                  <span class="eq-bar" style="animation-delay:0s"></span>
+                  <span class="eq-bar" style="animation-delay:0.15s"></span>
+                  <span class="eq-bar" style="animation-delay:0.3s"></span>
+                  <span class="eq-bar" style="animation-delay:0.45s"></span>
+                </div>
+                <div>
+                  <div class="text-xs font-bold text-white">60fps OLED Engine</div>
+                  <div class="text-[10px] font-mono text-white/50">In-App Auto-Updater Active</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-suro/15 text-suro text-[10px] font-mono font-bold">READY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KINETIC EDITORIAL MARQUEE -->
+    <div class="relative py-5 border-y border-white/[0.07] bg-black/60 backdrop-blur-md overflow-hidden">
+      <div class="marquee-track flex items-center gap-10 text-xs sm:text-sm font-mono uppercase tracking-[0.28em] text-white/55">
+        <span>PURE OLED #000000</span><span class="text-suro">✦</span>
+        <span>ZERO ADS FOREVER</span><span class="text-suro">✦</span>
+        <span>60FPS LOW-END TUNED</span><span class="text-suro">✦</span>
+        <span>WORD-SYNCED LYRICS</span><span class="text-suro">✦</span>
+        <span>OFFLINE VAULT</span><span class="text-suro">✦</span>
+        <span>1-TAP AUTO UPDATES</span><span class="text-suro">✦</span>
+        <span>PURE OLED #000000</span><span class="text-suro">✦</span>
+        <span>ZERO ADS FOREVER</span><span class="text-suro">✦</span>
+        <span>60FPS LOW-END TUNED</span><span class="text-suro">✦</span>
+        <span>WORD-SYNCED LYRICS</span><span class="text-suro">✦</span>
+        <span>OFFLINE VAULT</span><span class="text-suro">✦</span>
+        <span>1-TAP AUTO UPDATES</span><span class="text-suro">✦</span>
+      </div>
+    </div>
+
+    <!-- ================= SECTION 2: 4-ACT 3D SCROLL-MOTION PHONE THEATRE ================= -->
+    <section id="theatre" class="relative py-16 sm:py-20 px-5 sm:px-8">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal-motion">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-[0.28em] text-suro">02 · Interactive 3D Theatre</span>
+            <h2 class="text-3xl sm:text-5xl font-black tracking-tight mt-2">Four Acts of Pure Control.</h2>
+          </div>
+          <p class="text-sm text-white/60 max-w-md">
+            Scroll through each chapter — or tap the 4 acts below — to orbit the 3D Suro phone and test live playback, synced lyrics, and the working 5-band parametric EQ.
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <!-- Sticky 3D Phone Column -->
+          <div class="lg:col-span-6 lg:sticky lg:top-24 flex flex-col items-center">
+            <div class="phone-stage-3d relative py-4">
+              <div id="phone-3d-body" class="phone-chassis">
+                <div class="phone-viewport">
+                  <!-- Dynamic Island -->
+                  <div class="absolute top-3 left-1/2 -translate-x-1/2 w-28 h-6 rounded-full bg-black border border-white/10 z-40 flex items-center justify-between px-3">
+                    <span class="w-2 h-2 rounded-full bg-suro shadow-[0_0_8px_#22E26A]"></span>
+                    <div class="eq-sync flex items-end gap-[2px] h-3 eq-paused">
+                      <span class="eq-bar" style="animation-delay:0s"></span>
+                      <span class="eq-bar" style="animation-delay:0.2s"></span>
+                      <span class="eq-bar" style="animation-delay:0.4s"></span>
+                    </div>
+                  </div>
+                  <div class="phone-glass-glare"></div>
+
+                  <!-- ACT 0: SCULPTED NOW PLAYING -->
+                  <div id="theatre-act-0" class="act-screen active justify-between">
+                    <div class="flex items-center justify-between text-[10px] font-mono text-white/50">
+                      <span>NOW PLAYING</span>
+                      <span class="text-suro">HI-RES · OLED</span>
+                    </div>
+
+                    <div class="my-3 relative rounded-2xl overflow-hidden border border-white/10 aspect-square shadow-[0_18px_45px_rgba(34,226,106,0.24)]">
+                      <img src="data:image/webp;base64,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"
+                           alt="Suro Track Artwork"
+                           class="w-full h-full object-cover transition-transform duration-700" id="phone-art-img" />
+                      <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+                      <span id="phone-track-badge" class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/75 border border-suro/40 text-[9px] font-mono text-suro">LOSSLESS</span>
+                    </div>
+
+                    <div>
+                      <div class="flex items-center justify-between">
+                        <div>
+                          <div id="phone-track-title" class="text-base font-extrabold text-white leading-tight">Midnight Emerald</div>
+                          <div id="phone-track-artist" class="text-xs text-white/55 mt-0.5">Suro Originals · 01/03</div>
+                        </div>
+                        <button id="phone-fav-btn" type="button" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-suro hover:bg-suro/15 transition-colors" aria-label="Favorite track">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.35-9.5-8.5C.8 8.9 3.1 5 6.8 5c2 0 3.6 1 5.2 2.7C13.6 6 15.2 5 17.2 5c3.7 0 6 3.9 4.3 7.5C19.5 16.65 12 21 12 21z"/></svg>
+                        </button>
+                      </div>
+
+                      <div class="mt-4">
+                        <div id="phone-scrub-track" class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden cursor-pointer">
+                          <div id="phone-scrub-fill" class="h-full bg-suro rounded-full transition-all duration-300" style="width: 34%"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] font-mono text-white/45 mt-1.5">
+                          <span id="phone-cur-time">1:18</span>
+                          <span id="phone-tot-time">3:48</span>
+                        </div>
+                      </div>
+
+                      <div class="mt-3 flex items-center justify-center gap-6">
+                        <button id="phone-prev" type="button" class="text-white/65 hover:text-white transition-colors p-1" aria-label="Previous track">
+                          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                        </button>
+                        <button id="phone-play" type="button" class="w-12 h-12 rounded-full bg-suro text-black flex items-center justify-center shadow-[0_0_26px_rgba(34,226,106,0.58)] hover:scale-105 transition-transform" aria-label="Play or pause">
+                          <svg class="play-svg-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                        <button id="phone-next" type="button" class="text-white/65 hover:text-white transition-colors p-1" aria-label="Next track">
+                          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- ACT 1: KINETIC SYNCED LYRICS -->
+                  <div id="theatre-act-1" class="act-screen justify-between">
+                    <div class="flex items-center justify-between text-[10px] font-mono text-white/50">
+                      <span>SYNCED LYRICS</span>
+                      <span class="text-suro">REAL-TIME</span>
+                    </div>
+
+                    <div id="phone-lyrics-box" class="my-auto space-y-4 py-4">
+                      <p class="p-lyric text-sm font-semibold text-white/25 transition-all duration-500">Velvet silence wraps the midnight glass</p>
+                      <p class="p-lyric text-lg font-extrabold text-suro leading-snug transition-all duration-500" style="text-shadow:0 0 22px rgba(34,226,106,0.5);">Every emerald frequency built to last</p>
+                      <p class="p-lyric text-sm font-semibold text-white/30 transition-all duration-500">Zero ads, zero lag, pure acoustic flow</p>
+                      <p class="p-lyric text-sm font-semibold text-white/20 transition-all duration-500">Just the rhythm pulsing soft and low</p>
+                    </div>
+
+                    <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3 flex items-center justify-between">
+                      <div>
+                        <div class="text-xs font-bold text-white">Multi-Source Sync</div>
+                        <div class="text-[10px] text-suro">Millisecond word highlight</div>
+                      </div>
+                      <span class="px-2 py-1 rounded-full bg-suro/15 text-suro text-[10px] font-mono">ACTIVE</span>
+                    </div>
+                  </div>
+
+                  <!-- ACT 2: REAL INTERACTIVE 5-BAND EQ -->
+                  <div id="theatre-act-2" class="act-screen justify-between">
+                    <div class="flex items-center justify-between text-[10px] font-mono text-white/50">
+                      <span>PARAMETRIC EQ</span>
+                      <span class="text-suro">LIVE DSP</span>
+                    </div>
+
+                    <div class="my-auto">
+                      <div class="text-xs text-white/60 mb-4 text-center">Drag sliders to sculpt the live synth</div>
+                      <div class="grid grid-cols-5 gap-1 items-center justify-items-center h-40">
+                        <div class="flex flex-col items-center justify-between h-full">
+                          <span class="text-[9px] font-mono text-suro" id="eq-val-0">+3dB</span>
+                          <input type="range" min="-12" max="12" value="3" data-band="0" class="eq-slider my-auto" aria-label="60Hz band" />
+                          <span class="text-[9px] font-mono text-white/45">60Hz</span>
+                        </div>
+                        <div class="flex flex-col items-center justify-between h-full">
+                          <span class="text-[9px] font-mono text-suro" id="eq-val-1">+1dB</span>
+                          <input type="range" min="-12" max="12" value="1" data-band="1" class="eq-slider my-auto" aria-label="230Hz band" />
+                          <span class="text-[9px] font-mono text-white/45">230Hz</span>
+                        </div>
+                        <div class="flex flex-col items-center justify-between h-full">
+                          <span class="text-[9px] font-mono text-suro" id="eq-val-2">0dB</span>
+                          <input type="range" min="-12" max="12" value="0" data-band="2" class="eq-slider my-auto" aria-label="910Hz band" />
+                          <span class="text-[9px] font-mono text-white/45">910Hz</span>
+                        </div>
+                        <div class="flex flex-col items-center justify-between h-full">
+                          <span class="text-[9px] font-mono text-suro" id="eq-val-3">+2dB</span>
+                          <input type="range" min="-12" max="12" value="2" data-band="3" class="eq-slider my-auto" aria-label="3.6kHz band" />
+                          <span class="text-[9px] font-mono text-white/45">3.6k</span>
+                        </div>
+                        <div class="flex flex-col items-center justify-between h-full">
+                          <span class="text-[9px] font-mono text-suro" id="eq-val-4">+4dB</span>
+                          <input type="range" min="-12" max="12" value="4" data-band="4" class="eq-slider my-auto" aria-label="14kHz band" />
+                          <span class="text-[9px] font-mono text-white/45">14k</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between rounded-2xl bg-suro/10 border border-suro/30 p-3">
+                      <span class="text-[11px] font-semibold text-white">Audio Normalization</span>
+                      <button id="eq-reset-btn" type="button" class="text-[10px] font-mono text-suro underline">Reset Flat</button>
+                    </div>
+                  </div>
+
+                  <!-- ACT 3: OFFLINE VAULT & AUTO-UPDATER -->
+                  <div id="theatre-act-3" class="act-screen justify-between">
+                    <div class="flex items-center justify-between text-[10px] font-mono text-white/50">
+                      <span>OFFLINE VAULT</span>
+                      <span class="text-suro">SYNCED</span>
+                    </div>
+
+                    <div class="my-3 space-y-2.5">
+                      <div class="rounded-2xl bg-suro/12 border border-suro/40 p-3.5">
+                        <div class="flex items-center justify-between">
+                          <span class="text-xs font-extrabold text-suro">In-App Auto-Updater</span>
+                          <span id="phone-vault-ver" class="text-[10px] font-mono text-white">v14.1.2</span>
+                        </div>
+                        <p class="text-[11px] text-white/75 mt-1">Signed updates download &amp; install in 1 tap inside Suro.</p>
+                      </div>
+
+                      <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3 flex items-center justify-between">
+                        <div>
+                          <div class="text-xs font-semibold text-white">Midnight Acoustics</div>
+                          <div class="text-[10px] text-white/50">32 tracks · Cached Offline</div>
+                        </div>
+                        <span class="text-suro font-bold text-xs">✓</span>
+                      </div>
+
+                      <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3 flex items-center justify-between">
+                        <div>
+                          <div class="text-xs font-semibold text-white">Low-End Smooth Mode</div>
+                          <div class="text-[10px] text-white/50">Zero-lag 60fps defaults</div>
+                        </div>
+                        <span class="text-[10px] font-mono text-suro">ON</span>
+                      </div>
+
+                      <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3 flex items-center justify-between">
+                        <div>
+                          <div class="text-xs font-semibold text-white">Background Playback</div>
+                          <div class="text-[10px] text-white/50">Screen-off · Sleep Timer</div>
+                        </div>
+                        <span class="text-[10px] font-mono text-suro">ON</span>
+                      </div>
+                    </div>
+
+                    <div class="text-center text-[10px] font-mono text-white/45">
+                      100% Ad-Free · Pure Suro Experience
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4-Act Tactile Switcher -->
+            <div class="mt-5 inline-flex flex-wrap justify-center items-center gap-1 p-1.5 rounded-full glass-panel">
+              <button type="button" data-act="0" class="theatre-pill px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold bg-suro text-black transition-all">01 Player</button>
+              <button type="button" data-act="1" class="theatre-pill px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-white/70 hover:text-white transition-all">02 Lyrics</button>
+              <button type="button" data-act="2" class="theatre-pill px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-white/70 hover:text-white transition-all">03 Live EQ</button>
+              <button type="button" data-act="3" class="theatre-pill px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-white/70 hover:text-white transition-all">04 Vault</button>
+            </div>
+          </div>
+
+          <!-- Right: 4 Scroll Story Chapters -->
+          <div class="lg:col-span-6 grid sm:grid-cols-2 lg:grid-cols-1 gap-4 lg:py-2">
+            <article class="theatre-step holo-card rounded-2xl p-5 cursor-pointer border-suro/45" data-step="0">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-[0.22em] text-suro">Act 01 · Pure OLED Player</span>
+                <span class="text-[10px] font-mono text-white/40">ROTATE -14°</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">Sculpted for pitch-black AMOLED glass.</h3>
+              <p class="text-sm sm:text-base text-white/65 mt-3 leading-relaxed">
+                Zero blinding white flash on launch, true `#000000` background, and razor-sharp Suro Emerald accents. Tap Prev/Next or Play on the 3D phone to switch live synthesized previews.
+              </p>
+            </article>
+
+            <article class="theatre-step holo-card rounded-2xl p-5 cursor-pointer" data-step="1">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-[0.22em] text-suro">Act 02 · Real-Time Lyrics</span>
+                <span class="text-[10px] font-mono text-white/40">ROTATE +14°</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">Every syllable locked to the beat.</h3>
+              <p class="text-sm sm:text-base text-white/65 mt-3 leading-relaxed">
+                Multi-provider time-synced lyrics with clean focus depth and zero stutter. Share clean universal song links with friends in one tap.
+              </p>
+            </article>
+
+            <article class="theatre-step holo-card rounded-2xl p-5 cursor-pointer" data-step="2">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-[0.22em] text-suro">Act 03 · Studio DSP &amp; EQ</span>
+                <span class="text-[10px] font-mono text-white/40">ROTATE -8°</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">Shape the room. Feel the sub-bass.</h3>
+              <p class="text-sm sm:text-base text-white/65 mt-3 leading-relaxed">
+                Dial in bass punch, vocal presence, and crisp treble with built-in audio normalization and pitch/tempo controls. Try dragging the 5 live EQ sliders directly on the 3D phone.
+              </p>
+            </article>
+
+            <article class="theatre-step holo-card rounded-2xl p-5 cursor-pointer" data-step="3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono uppercase tracking-[0.22em] text-suro">Act 04 · Offline &amp; Auto-Update</span>
+                <span class="text-[10px] font-mono text-white/40">ROTATE +6°</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-white">Install once. Evolve automatically.</h3>
+              <p class="text-sm sm:text-base text-white/65 mt-3 leading-relaxed">
+                Download playlists for offline flights and commutes, keep music running smoothly with your screen off, and get signed updates right inside Suro without ever revisiting a browser.
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SECTION 5: LIVE RELEASE VAULT ================= -->
+    <section id="download" class="py-14 sm:py-20 px-5 sm:px-8">
+      <div class="max-w-5xl mx-auto">
+        <div class="glass-panel rounded-[38px] p-7 sm:p-12 border border-suro/35 shadow-[0_36px_110px_rgba(34,226,106,0.14)] reveal-motion">
+          <div class="grid lg:grid-cols-12 gap-9 items-center">
+            <div class="lg:col-span-7">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-suro/15 border border-suro/40 text-suro text-xs font-mono mb-4">
+                <span class="w-2 h-2 rounded-full bg-suro animate-pulse"></span>
+                <span id="vault-ver-pill">Latest Signed Release · v14.1.2</span>
+              </div>
+
+              <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white">Download Suro Music.</h2>
+              <p id="vault-changelog" class="text-sm sm:text-base text-white/65 mt-3 leading-relaxed">
+                Suro stealth branding &amp; smoother performance on low-end devices. Universal signed Android APK with 1-tap auto-updater &amp; direct iOS IPA for SideStore / AltStore.
+              </p>
+
+              <div class="mt-7 flex flex-wrap items-center gap-3">
+                <a id="vault-apk-btn"
+                   href="https://github.com/Anshul8585/suro-releases/releases/latest/download/Suro-Music.apk"
+                   class="magnetic-btn btn-suro px-7 py-4 rounded-full text-sm sm:text-base inline-flex items-center gap-2.5">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24a11.463 11.463 0 00-8.94 0L5.65 5.67c-.19-.28-.54-.37-.83-.22-.3.16-.42.54-.26.85L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5zm10 0a1.25 1.25 0 110-2.5 1.25 1.25 0 010 2.5z"/></svg>
+                  <span>Download Android (.apk)</span>
+                </a>
+                <a id="vault-ipa-btn"
+                   href="https://github.com/Anshul8585/suro-releases/releases/latest/download/Suro-Music.ipa"
+                   class="magnetic-btn glass-panel px-7 py-4 rounded-full text-sm sm:text-base font-semibold text-white border border-white/20 hover:border-suro/60 hover:text-suro transition-colors inline-flex items-center gap-2.5">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3z"/></svg>
+                  <span>Download iOS (.ipa)</span>
+                </a>
+                <a id="vault-gh-link"
+                   href="https://github.com/Anshul8585/suro-releases/releases/latest"
+                   target="_blank" rel="noopener noreferrer"
+                   class="glass-panel px-5 py-4 rounded-full text-sm font-semibold text-white/80 hover:border-suro/50 transition-colors">
+                  All Releases ↗
+                </a>
+              </div>
+
+              <div class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs font-mono text-white/50">
+                <span id="vault-pkg-size">Android: Suro-Music.apk</span>
+                <span id="vault-ipa-size">iOS: Suro-Music.ipa</span>
+                <span id="vault-pub-date">Channel: Stable Signed</span>
+              </div>
+            </div>
+
+            <!-- 3-Step Install + SideStore iOS -->
+            <div class="lg:col-span-5 rounded-3xl bg-black/75 border border-white/10 p-6 space-y-4">
+              <div class="text-[11px] font-mono uppercase tracking-[0.22em] text-suro">30-Second Android Setup</div>
+              <ol class="space-y-3.5 text-sm">
+                <li class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-suro/15 text-suro font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <span class="text-white/75"><strong class="text-white">Tap Download</strong> to get the signed <code class="text-suro text-xs">Suro-Music.apk</code>.</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-suro/15 text-suro font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <span class="text-white/75"><strong class="text-white">Allow once</strong> when Android asks for <em>"Install unknown apps"</em>.</span>
+                </li>
+                <li class="flex gap-3">
+                  <span class="w-6 h-6 rounded-full bg-suro/15 text-suro font-mono text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <span class="text-white/75"><strong class="text-white">Launch Suro</strong> — every future version updates automatically inside the app.</span>
+                </li>
+              </ol>
+
+              <div class="pt-4 border-t border-white/10 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-white inline-flex items-center gap-1.5">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.33c.64-.78 1.08-1.86.96-2.94-.93.04-2.06.62-2.72 1.4-.58.68-1.1 1.79-.96 2.84 1.04.08 2.09-.52 2.72-1.3z"/></svg>
+                    <span>iOS · Direct IPA &amp; SideStore</span>
+                  </span>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-suro/15 text-suro">.IPA</span>
+                </div>
+                <a id="sidestore-ipa-link"
+                   href="https://github.com/Anshul8585/suro-releases/releases/latest/download/Suro-Music.ipa"
+                   class="w-full py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-suro/20 border border-white/15 hover:border-suro/50 text-xs font-mono text-white hover:text-suro transition-all flex items-center justify-between gap-2">
+                  <span class="truncate">Suro-Music.ipa</span>
+                  <span class="shrink-0 font-sans font-bold">Download ↓</span>
+                </a>
+                <button id="copy-sidestore-btn" type="button" class="w-full py-2.5 px-3.5 rounded-xl bg-white/5 hover:bg-suro/15 border border-white/10 hover:border-suro/45 text-xs font-mono text-white/80 hover:text-suro transition-all flex items-center justify-between gap-2">
+                  <span class="truncate">suro-ios-source.json</span>
+                  <span class="shrink-0 font-sans font-bold">Copy Feed</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-white/10 py-10 px-5 sm:px-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-white/50">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-suro shadow-[0_0_8px_#22E26A]"></span>
+        <span class="font-bold text-white tracking-[0.15em]">SURO MUSIC</span>
+        <span>· Pure Sound. Zero Noise.</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <a href="#hero" class="hover:text-suro transition-colors">Top</a>
+        <a href="#theatre" class="hover:text-suro transition-colors">3D Showcase</a>
+        <a href="#download" class="hover:text-suro transition-colors">Download</a>
+        <a href="https://github.com/Anshul8585/suro-releases" target="_blank" rel="noopener noreferrer" class="hover:text-suro transition-colors">Releases ↗</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="glass-panel px-5 py-3 rounded-full border border-suro/45 text-xs sm:text-sm font-medium text-white flex items-center gap-2.5 shadow-[0_14px_45px_rgba(0,0,0,0.88)]">
+    <span class="w-2 h-2 rounded-full bg-suro"></span>
+    <span id="toast-text">Done</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const RELEASES_API = 'https://api.github.com/repos/Anshul8585/suro-releases/releases/latest';
+      const IOS_FEED_URL = 'https://raw.githubusercontent.com/Anshul8585/suro-releases/main/suro-ios-source.json';
+      const isMobile = window.matchMedia('(max-width: 768px)').matches;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // ---------- Toast ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        const tx = document.getElementById('toast-text');
+        if (!t || !tx) return;
+        tx.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+      }
+
+      // =========================================================================
+      // PART 1: EXACT BETTER.HTML SCULPTED SURO "S" 6-ACT CINEMATIC OPENING
+      // =========================================================================
+      const splashEl = document.getElementById('suro-splash');
+      const introCanvas = document.getElementById('introCanvas');
+      const ictx = introCanvas.getContext('2d', { alpha: false });
+
+      const S_BUF = 600;
+      const sCanvas = document.createElement('canvas');
+      sCanvas.width = S_BUF; sCanvas.height = S_BUF;
+      const sCtx = sCanvas.getContext('2d');
+
+      const cCanvas = document.createElement('canvas');
+      cCanvas.width = S_BUF; cCanvas.height = S_BUF;
+      const cCtx = cCanvas.getContext('2d');
+
+      const grainCanvas = document.createElement('canvas');
+      grainCanvas.width = 192; grainCanvas.height = 192;
+      let grainPattern = null;
+      (function buildGrain() {
+        const gCtx = grainCanvas.getContext('2d');
+        const img = gCtx.createImageData(192, 192);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const v = (Math.random() * 255) | 0;
+          d[i] = v; d[i + 1] = v; d[i + 2] = v; d[i + 3] = 7;
+        }
+        gCtx.putImageData(img, 0, 0);
+        grainPattern = ictx.createPattern(grainCanvas, 'repeat');
+      })();
+
+      let IW = window.innerWidth || 390;
+      let IH = window.innerHeight || 844;
+      let idpr = Math.min(window.devicePixelRatio || 1, isMobile ? 2 : 3);
+
+      function resizeIntro() {
+        IW = window.innerWidth || 390;
+        IH = window.innerHeight || 844;
+        idpr = Math.min(window.devicePixelRatio || 1, isMobile ? 2 : 3);
+        introCanvas.width = Math.floor(IW * idpr);
+        introCanvas.height = Math.floor(IH * idpr);
+        ictx.setTransform(idpr, 0, 0, idpr, 0, 0);
+      }
+
+      const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const invLerp = (a, b, v) => clamp((v - a) / (b - a));
+      const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+      const easeOutQuart = t => 1 - Math.pow(1 - t, 4);
+      const easeOutQuint = t => 1 - Math.pow(1 - t, 5);
+      const easeInCubic = t => t * t * t;
+      const easeInOutQuint = t => t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+      const easeInOutQuart = t => t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
+      const springPunch = t => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-8.5 * t) * Math.cos(13.5 * t));
+
+      const S_SEGMENTS = [
+        [{ x: 61, y: -59 }, { x: 51, y: -43 }, { x: 37, y: -45 }, { x: 19, y: -55 }],
+        [{ x: 19, y: -55 }, { x: -7, y: -70 }, { x: -47, y: -69 }, { x: -53, y: -37 }],
+        [{ x: -53, y: -37 }, { x: -57, y: -15 }, { x: -25, y: -8 }, { x: 3, y: 2 }],
+        [{ x: 3, y: 2 }, { x: 31, y: 12 }, { x: 63, y: 20 }, { x: 55, y: 47 }],
+        [{ x: 55, y: 47 }, { x: 48, y: 70.5 }, { x: 11, y: 73 }, { x: -15, y: 53 }],
+        [{ x: -15, y: 53 }, { x: -31, y: 41 }, { x: -47, y: 41 }, { x: -61, y: 59 }]
+      ];
+
+      function cubicPt(p0, p1, p2, p3, t) {
+        const m = 1 - t;
+        return {
+          x: m*m*m*p0.x + 3*m*m*t*p1.x + 3*m*t*t*p2.x + t*t*t*p3.x,
+          y: m*m*m*p0.y + 3*m*m*t*p1.y + 3*m*t*t*p2.y + t*t*t*p3.y
+        };
+      }
+
+      const S_POINTS = [];
+      let TOTAL_LEN = 0;
+      (function buildCurve() {
+        const steps = 90;
+        let prev = null;
+        S_SEGMENTS.forEach((seg, sIdx) => {
+          for (let i = (sIdx === 0 ? 0 : 1); i <= steps; i++) {
+            const pt = cubicPt(seg[0], seg[1], seg[2], seg[3], i / steps);
+            if (prev) TOTAL_LEN += Math.hypot(pt.x - prev.x, pt.y - prev.y);
+            S_POINTS.push({ x: pt.x, y: pt.y, dist: TOTAL_LEN, tx: 0, ty: 0, nx: 0, ny: 0 });
+            prev = pt;
+          }
+        });
+        for (let i = 0; i < S_POINTS.length; i++) {
+          const a = S_POINTS[Math.max(0, i - 2)];
+          const b = S_POINTS[Math.min(S_POINTS.length - 1, i + 2)];
+          const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+          S_POINTS[i].tx = dx / len; S_POINTS[i].ty = dy / len;
+          S_POINTS[i].nx = -dy / len; S_POINTS[i].ny = dx / len;
+        }
+      })();
+
+      function samplePointAt(progress) {
+        const target = TOTAL_LEN * clamp(progress);
+        if (target <= 0) return S_POINTS[0];
+        if (target >= TOTAL_LEN) return S_POINTS[S_POINTS.length - 1];
+        let lo = 0, hi = S_POINTS.length - 1;
+        while (lo + 1 < hi) {
+          const mid = (lo + hi) >> 1;
+          if (S_POINTS[mid].dist < target) lo = mid; else hi = mid;
+        }
+        const pA = S_POINTS[lo], pB = S_POINTS[hi];
+        const r = (target - pA.dist) / Math.max(0.0001, pB.dist - pA.dist);
+        return {
+          x: lerp(pA.x, pB.x, r), y: lerp(pA.y, pB.y, r),
+          tx: lerp(pA.tx, pB.tx, r), ty: lerp(pA.ty, pB.ty, r),
+          nx: lerp(pA.nx, pB.nx, r), ny: lerp(pA.ny, pB.ny, r)
+        };
+      }
+
+      function drawSuperellipse(c, cx, cy, size, n = 4.6) {
+        const r = size / 2, exp = 2 / n, steps = 144;
+        c.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const th = (i / steps) * Math.PI * 2;
+          const ct = Math.cos(th), st = Math.sin(th);
+          const x = cx + r * Math.sign(ct) * Math.pow(Math.abs(ct), exp);
+          const y = cy + r * Math.sign(st) * Math.pow(Math.abs(st), exp);
+          if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+        }
+        c.closePath();
+      }
+
+      function tracePartialS(c, cx, cy, scale, startP, endP, normalOffset = 0) {
+        const dStart = TOTAL_LEN * clamp(startP), dEnd = TOTAL_LEN * clamp(endP);
+        if (dEnd - dStart <= 0.35) return null;
+        const p0 = samplePointAt(startP);
+        c.beginPath();
+        c.moveTo(cx + (p0.x + p0.nx * normalOffset) * scale, cy + (p0.y + p0.ny * normalOffset) * scale);
+        for (let i = 1; i < S_POINTS.length; i++) {
+          const pt = S_POINTS[i];
+          if (pt.dist <= dStart) continue;
+          if (pt.dist < dEnd) c.lineTo(cx + (pt.x + pt.nx * normalOffset) * scale, cy + (pt.y + pt.ny * normalOffset) * scale);
+          else break;
+        }
+        const pEnd = samplePointAt(endP);
+        c.lineTo(cx + (pEnd.x + pEnd.nx * normalOffset) * scale, cy + (pEnd.y + pEnd.ny * normalOffset) * scale);
+        return { x: cx + pEnd.x * scale, y: cy + pEnd.y * scale, tx: pEnd.tx, ty: pEnd.ty };
+      }
+
+      let introSoundEnabled = false;
+      let introAudioCtx = null;
+      function playCinemaAudio(durMs) {
+        if (!introSoundEnabled) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!introAudioCtx) introAudioCtx = new AC();
+          if (introAudioCtx.state === 'suspended') introAudioCtx.resume();
+          const now = introAudioCtx.currentTime;
+          const dur = durMs / 1000;
+          const dropT = now + dur * 0.66;
+
+          const master = introAudioCtx.createGain();
+          master.gain.setValueAtTime(0.0001, now);
+          master.gain.linearRampToValueAtTime(0.24, now + 0.12);
+          master.gain.setValueAtTime(0.24, dropT + 0.6);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + dur + 1.0);
+          master.connect(introAudioCtx.destination);
+
+          const riser = introAudioCtx.createOscillator();
+          const rf = introAudioCtx.createBiquadFilter();
+          const rg = introAudioCtx.createGain();
+          riser.type = 'sawtooth';
+          riser.frequency.setValueAtTime(55, now);
+          riser.frequency.exponentialRampToValueAtTime(146.83, dropT - 0.04);
+          rf.type = 'lowpass';
+          rf.frequency.setValueAtTime(120, now);
+          rf.frequency.exponentialRampToValueAtTime(1800, dropT - 0.04);
+          rg.gain.setValueAtTime(0.0001, now);
+          rg.gain.exponentialRampToValueAtTime(0.14, dropT - 0.05);
+          rg.gain.exponentialRampToValueAtTime(0.0001, dropT + 0.02);
+          riser.connect(rf).connect(rg).connect(master);
+          riser.start(now); riser.stop(dropT + 0.06);
+
+          const sub = introAudioCtx.createOscillator();
+          const sg = introAudioCtx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(118, dropT);
+          sub.frequency.exponentialRampToValueAtTime(42, dropT + 0.42);
+          sg.gain.setValueAtTime(0.0001, dropT);
+          sg.gain.linearRampToValueAtTime(0.62, dropT + 0.015);
+          sg.gain.exponentialRampToValueAtTime(0.0001, dropT + 1.15);
+          sub.connect(sg).connect(master);
+          sub.start(dropT); sub.stop(dropT + 1.2);
+
+          [293.66, 369.99, 440.0, 554.37, 659.25].forEach((freq, i) => {
+            const osc = introAudioCtx.createOscillator();
+            const g = introAudioCtx.createGain();
+            const t0 = dropT + i * 0.022;
+            osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(freq, t0);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(0.15 / (1 + i * 0.35), t0 + 0.045);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.45);
+            osc.connect(g).connect(master);
+            osc.start(t0); osc.stop(t0 + 1.5);
+          });
+        } catch (_e) {}
+      }
+
+      let depthDust = [], vortexMotes = [], sparks = [], burstDust = [], burstFired = false;
+      function initIntroParticles() {
+        depthDust = []; vortexMotes = []; sparks = []; burstDust = []; burstFired = false;
+        for (let i = 0; i < 42; i++) {
+          depthDust.push({
+            x: (Math.random() - 0.5) * 2.2, y: (Math.random() - 0.5) * 2.2,
+            z: 0.35 + Math.random() * 1.4, size: 0.7 + Math.random() * 1.6,
+            alpha: 0.14 + Math.random() * 0.36, phase: Math.random() * Math.PI * 2
+          });
+        }
+        for (let i = 0; i < 48; i++) {
+          const r = 115 + Math.random() * 240;
+          vortexMotes.push({
+            angle: Math.random() * Math.PI * 2, r, baseR: r,
+            angSpeed: (0.45 + Math.random() * 0.95) * (i % 2 === 0 ? 1 : -1),
+            size: 0.9 + Math.random() * 2.1, alpha: 0.25 + Math.random() * 0.58,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function spawnSparks(x, y, tx, ty) {
+        for (let i = 0; i < 2; i++) {
+          const cone = (Math.random() - 0.5) * 1.25;
+          const speed = 38 + Math.random() * 105;
+          sparks.push({
+            x, y,
+            vx: (-tx * Math.cos(cone) + ty * Math.sin(cone)) * speed,
+            vy: (-tx * Math.sin(cone) - ty * Math.cos(cone)) * speed,
+            life: 1, decay: 1.9 + Math.random() * 1.6, size: 1.0 + Math.random() * 1.8
+          });
+        }
+      }
+
+      function triggerBurst(cx, cy, sqSize) {
+        if (burstFired) return;
+        burstFired = true;
+        for (let i = 0; i < 58; i++) {
+          const angle = (i / 58) * Math.PI * 2 + (Math.random() - 0.5) * 0.18;
+          const speed = 135 + Math.random() * 320;
+          const startR = sqSize * (0.28 + Math.random() * 0.24);
+          burstDust.push({
+            x: cx + Math.cos(angle) * startR, y: cy + Math.sin(angle) * startR,
+            vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+            life: 1, decay: 0.65 + Math.random() * 0.65,
+            size: 0.9 + Math.random() * 2.6, bright: Math.random() > 0.65
+          });
+        }
+      }
+
+      function renderSculptedS(drawProg, sheenT, impactGlow) {
+        sCtx.clearRect(0, 0, S_BUF, S_BUF);
+        if (drawProg <= 0.003) return null;
+        const mid = S_BUF / 2, scale = (S_BUF * 0.475) / 100, strokeW = 31.6 * scale;
+
+        sCtx.save();
+        sCtx.globalCompositeOperation = 'source-over';
+        sCtx.lineCap = 'butt'; sCtx.lineJoin = 'round';
+        sCtx.strokeStyle = '#ffffff'; sCtx.fillStyle = '#ffffff'; sCtx.lineWidth = strokeW;
+        const tip = tracePartialS(sCtx, mid, mid, scale, 0, drawProg);
+        sCtx.stroke();
+
+        const p0 = S_POINTS[0];
+        sCtx.beginPath();
+        sCtx.arc(mid + p0.x * scale, mid + p0.y * scale, strokeW * 0.5, 0, Math.PI * 2);
+        sCtx.fill();
+
+        if (tip) {
+          const capBlend = 1 - easeOutQuart(invLerp(0.91, 1.0, drawProg));
+          if (capBlend > 0.01) {
+            sCtx.beginPath();
+            sCtx.arc(tip.x, tip.y, strokeW * 0.5 * capBlend, 0, Math.PI * 2);
+            sCtx.fill();
+          }
+        }
+        sCtx.restore();
+
+        sCtx.save();
+        sCtx.globalCompositeOperation = 'source-in';
+        const bodyGrad = sCtx.createLinearGradient(mid + 145, mid - 210, mid - 145, mid + 220);
+        bodyGrad.addColorStop(0.0, '#3BFF88');
+        bodyGrad.addColorStop(0.28, '#26E86E');
+        bodyGrad.addColorStop(0.66, '#1CD15D');
+        bodyGrad.addColorStop(1.0, '#13B34C');
+        sCtx.fillStyle = bodyGrad;
+        sCtx.fillRect(0, 0, S_BUF, S_BUF);
+
+        sCtx.globalCompositeOperation = 'source-atop';
+        sCtx.lineCap = 'round'; sCtx.lineJoin = 'round';
+        tracePartialS(sCtx, mid, mid, scale, 0.01, drawProg, -6.5);
+        sCtx.strokeStyle = 'rgba(205, 255, 224, 0.23)';
+        sCtx.lineWidth = strokeW * 0.24;
+        sCtx.stroke();
+
+        tracePartialS(sCtx, mid, mid, scale, 0.01, drawProg, 7.2);
+        sCtx.strokeStyle = 'rgba(4, 58, 22, 0.24)';
+        sCtx.lineWidth = strokeW * 0.22;
+        sCtx.stroke();
+
+        if (impactGlow > 0.01) {
+          sCtx.fillStyle = `rgba(215, 255, 232, ${impactGlow * 0.42})`;
+          sCtx.fillRect(0, 0, S_BUF, S_BUF);
+        }
+        if (sheenT > 0 && sheenT < 1) {
+          const sx = lerp(-150, S_BUF + 150, sheenT);
+          const sweep = sCtx.createLinearGradient(sx - 92, 0, sx + 92, S_BUF);
+          sweep.addColorStop(0, 'rgba(255,255,255,0)');
+          sweep.addColorStop(0.42, 'rgba(198,255,222,0.36)');
+          sweep.addColorStop(0.5, 'rgba(255,255,255,0.62)');
+          sweep.addColorStop(0.58, 'rgba(198,255,222,0.36)');
+          sweep.addColorStop(1, 'rgba(255,255,255,0)');
+          sCtx.fillStyle = sweep;
+          sCtx.fillRect(0, 0, S_BUF, S_BUF);
+        }
+        sCtx.restore();
+        return tip;
+      }
+
+      function buildChromatic(color) {
+        cCtx.clearRect(0, 0, S_BUF, S_BUF);
+        cCtx.globalCompositeOperation = 'source-over';
+        cCtx.drawImage(sCanvas, 0, 0);
+        cCtx.globalCompositeOperation = 'source-in';
+        cCtx.fillStyle = color;
+        cCtx.fillRect(0, 0, S_BUF, S_BUF);
+        cCtx.globalCompositeOperation = 'source-over';
+      }
+
+      let introRaf = null, introStart = null, introLast = null, introExitTimer = null;
+      const INTRO_DUR = 2950;
+
+      function hideSplash() {
+        if (introRaf) { cancelAnimationFrame(introRaf); introRaf = null; }
+        clearTimeout(introExitTimer);
+        splashEl.classList.add('is-hidden');
+        setTimeout(() => splashEl.classList.add('is-gone'), 680);
+      }
+
+      function renderIntroFrame(p, dt, timeSec) {
+        ictx.fillStyle = '#020303';
+        ictx.fillRect(0, 0, IW, IH);
+
+        const baseCx = IW / 2, baseCy = IH / 2 - 14;
+        const sqSize = clamp(Math.min(IW, IH) * 0.44, 158, 232);
+
+        const inhale = Math.sin(invLerp(0.56, 0.66, p) * Math.PI);
+        const impactP = invLerp(0.66, 0.90, p);
+        const impactDecay = p >= 0.66 ? Math.exp(-invLerp(0.66, 0.92, p) * 6.5) : 0;
+        const chromaticDecay = p >= 0.66 ? Math.exp(-invLerp(0.66, 0.82, p) * 7.5) : 0;
+
+        if (p >= 0.66 && !burstFired) triggerBurst(baseCx, baseCy, sqSize);
+
+        let shakeX = 0, shakeY = 0;
+        if (chromaticDecay > 0.02) {
+          const mag = 3.2 * chromaticDecay;
+          shakeX = Math.sin(timeSec * 92) * mag;
+          shakeY = Math.cos(timeSec * 108) * mag * 0.85;
+        }
+        const cx = baseCx + shakeX, cy = baseCy + shakeY;
+        const masterScale = p >= 0.66 ? lerp(0.935, 1.0, springPunch(impactP)) : lerp(0.95, 0.935, inhale);
+
+        // Volumetric Emerald Nebula
+        const atmoIn = easeOutCubic(invLerp(0.05, 0.56, p));
+        const atmoR = sqSize * (1.35 + impactDecay * 0.45);
+        const atmoGrad = ictx.createRadialGradient(cx, cy, sqSize * 0.04, cx, cy, atmoR);
+        atmoGrad.addColorStop(0.0, `rgba(32, 232, 108, ${clamp(atmoIn * 0.16 + impactDecay * 0.24, 0, 0.45)})`);
+        atmoGrad.addColorStop(0.45, `rgba(14, 112, 50, ${clamp(atmoIn * 0.08 + impactDecay * 0.12, 0, 0.25)})`);
+        atmoGrad.addColorStop(1.0, 'rgba(2, 3, 3, 0)');
+        ictx.fillStyle = atmoGrad;
+        ictx.fillRect(0, 0, IW, IH);
+
+        // Act 1: Dual Anamorphic Ignition Flare
+        const flareIn = easeOutCubic(invLerp(0.0, 0.10, p));
+        const flareA = flareIn * (1 - easeInOutQuart(invLerp(0.10, 0.28, p)));
+        if (flareA > 0.004) {
+          ictx.save();
+          ictx.globalCompositeOperation = 'lighter';
+          const beamW = sqSize * (0.55 + flareIn * 2.4);
+          const hGrad = ictx.createLinearGradient(cx - beamW, cy, cx + beamW, cy);
+          hGrad.addColorStop(0, 'rgba(30,215,96,0)');
+          hGrad.addColorStop(0.45, `rgba(88,255,152,${flareA * 0.45})`);
+          hGrad.addColorStop(0.5, `rgba(225,255,236,${flareA * 0.92})`);
+          hGrad.addColorStop(0.55, `rgba(88,255,152,${flareA * 0.45})`);
+          hGrad.addColorStop(1, 'rgba(30,215,96,0)');
+          ictx.fillStyle = hGrad;
+          ictx.fillRect(cx - beamW, cy - 1.3, beamW * 2, 2.6);
+          const vH = sqSize * (0.28 + flareIn * 0.65);
+          const vGrad = ictx.createLinearGradient(cx, cy - vH, cx, cy + vH);
+          vGrad.addColorStop(0, 'rgba(46,240,122,0)');
+          vGrad.addColorStop(0.5, `rgba(175,255,206,${flareA * 0.48})`);
+          vGrad.addColorStop(1, 'rgba(46,240,122,0)');
+          ictx.fillStyle = vGrad;
+          ictx.fillRect(cx - 0.9, cy - vH, 1.8, vH * 2);
+          ictx.restore();
+        }
+
+        // Act 2: Acoustic Silk Waves
+        const waveA = easeOutCubic(invLerp(0.03, 0.18, p)) * (1 - easeInOutQuint(invLerp(0.22, 0.44, p)));
+        if (waveA > 0.005) {
+          const collapse = easeInOutQuint(invLerp(0.22, 0.44, p));
+          const span = Math.min(IW * 0.46, sqSize * 1.95) * (1 - collapse * 0.72);
+          const sScale0 = (sqSize * 0.475) / 100;
+          const tX = lerp(cx, cx + S_POINTS[0].x * sScale0, collapse);
+          const tY = lerp(cy, cy + S_POINTS[0].y * sScale0, collapse);
+          ictx.save();
+          ictx.globalCompositeOperation = 'lighter';
+          [
+            { amp: 26, freq: 2.6, speed: 6.2, w: 1.6, col: `rgba(62,255,138,${waveA * 0.52})` },
+            { amp: 18, freq: 4.1, speed: -4.8, w: 1.1, col: `rgba(34,224,108,${waveA * 0.36})` },
+            { amp: 12, freq: 5.8, speed: 8.5, w: 0.9, col: `rgba(170,255,206,${waveA * 0.28})` }
+          ].forEach(cfg => {
+            ictx.beginPath();
+            for (let i = 0; i <= 64; i++) {
+              const xn = (i / 64 - 0.5) * 2;
+              const env = Math.pow(Math.cos(xn * Math.PI * 0.5), 1.8);
+              const x = tX + xn * span;
+              const y = tY + Math.sin(xn * Math.PI * cfg.freq + timeSec * cfg.speed) * cfg.amp * env * (1 - collapse * 0.85);
+              if (i === 0) ictx.moveTo(x, y); else ictx.lineTo(x, y);
+            }
+            ictx.strokeStyle = cfg.col; ictx.lineWidth = cfg.w; ictx.stroke();
+          });
+          ictx.restore();
+        }
+
+        // Particles
+        ictx.save();
+        ictx.globalCompositeOperation = 'lighter';
+        const dustA = easeOutCubic(invLerp(0, 0.25, p));
+        for (const d of depthDust) {
+          d.z -= dt * 0.14;
+          if (d.z < 0.22) d.z = 1.75;
+          const proj = 0.85 / d.z;
+          const px = cx + d.x * Math.min(IW, IH) * 0.52 * proj;
+          const py = cy + d.y * Math.min(IW, IH) * 0.52 * proj;
+          const tw = 0.55 + 0.45 * Math.sin(timeSec * 2.6 + d.phase);
+          ictx.fillStyle = `rgba(92,245,152,${d.alpha * dustA * tw * clamp((1.75 - d.z) * 1.1)})`;
+          ictx.beginPath(); ictx.arc(px, py, d.size * proj * 0.85, 0, Math.PI * 2); ictx.fill();
+        }
+        const vA = easeOutCubic(invLerp(0.06, 0.28, p)) * (1 - easeOutCubic(invLerp(0.65, 0.78, p)));
+        if (vA > 0.005) {
+          const pull = easeInCubic(invLerp(0.14, 0.66, p));
+          for (const m of vortexMotes) {
+            m.angle += m.angSpeed * dt * (1 + pull * 2.8);
+            const curR = lerp(m.baseR, sqSize * 0.14, pull);
+            ictx.fillStyle = `rgba(74,255,146,${m.alpha * vA * (0.6 + 0.4 * Math.sin(timeSec * 5 + m.phase))})`;
+            ictx.beginPath(); ictx.arc(cx + Math.cos(m.angle) * curR, cy + Math.sin(m.angle) * curR, m.size * (1 - pull * 0.35), 0, Math.PI * 2); ictx.fill();
+          }
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          const px = s.x, py = s.y;
+          s.x += s.vx * dt; s.y += s.vy * dt;
+          s.vx *= Math.pow(0.12, dt); s.vy *= Math.pow(0.12, dt);
+          s.life -= s.decay * dt;
+          if (s.life <= 0) { sparks.splice(i, 1); continue; }
+          ictx.strokeStyle = `rgba(186,255,214,${clamp(s.life) * 0.9})`;
+          ictx.lineWidth = s.size * clamp(s.life); ictx.lineCap = 'round';
+          ictx.beginPath(); ictx.moveTo(px, py); ictx.lineTo(s.x, s.y); ictx.stroke();
+        }
+        for (let i = burstDust.length - 1; i >= 0; i--) {
+          const b = burstDust[i];
+          b.x += b.vx * dt; b.y += b.vy * dt;
+          b.vx *= Math.pow(0.06, dt); b.vy *= Math.pow(0.06, dt);
+          b.life -= b.decay * dt;
+          if (b.life <= 0) { burstDust.splice(i, 1); continue; }
+          const a = clamp(b.life);
+          ictx.fillStyle = b.bright ? `rgba(215,255,232,${a * 0.92})` : `rgba(48,245,128,${a * 0.72})`;
+          ictx.beginPath(); ictx.arc(b.x, b.y, b.size * (0.45 + 0.55 * a), 0, Math.PI * 2); ictx.fill();
+        }
+        ictx.restore();
+
+        // Climax Shockwaves
+        if (p >= 0.66) {
+          const sw1 = easeOutQuint(invLerp(0.66, 0.96, p));
+          if (sw1 > 0 && sw1 < 1) {
+            ictx.save(); ictx.globalCompositeOperation = 'lighter';
+            drawSuperellipse(ictx, cx, cy, sqSize * (1.0 + sw1 * 0.95), 4.6);
+            ictx.strokeStyle = `rgba(82,255,148,${(1 - sw1) * 0.52})`;
+            ictx.lineWidth = lerp(2.6, 0.6, sw1); ictx.stroke();
+            ictx.restore();
+          }
+          const sw2 = easeOutQuart(invLerp(0.66, 0.99, p));
+          if (sw2 > 0 && sw2 < 1) {
+            ictx.save(); ictx.globalCompositeOperation = 'lighter';
+            const bR = sqSize * (0.54 + sw2 * 1.15);
+            ictx.beginPath();
+            for (let i = 0; i <= 96; i++) {
+              const th = (i / 96) * Math.PI * 2;
+              const r = bR + Math.sin(th * 8 + timeSec * 12) * 3.5 * (1 - sw2);
+              const x = cx + Math.cos(th) * r, y = cy + Math.sin(th) * r;
+              if (i === 0) ictx.moveTo(x, y); else ictx.lineTo(x, y);
+            }
+            ictx.closePath();
+            ictx.strokeStyle = `rgba(42,232,114,${(1 - sw2) * 0.28})`;
+            ictx.lineWidth = 1.25; ictx.stroke();
+            ictx.restore();
+          }
+          if (chromaticDecay > 0.02) {
+            ictx.save(); ictx.globalCompositeOperation = 'lighter';
+            const fw = sqSize * (1.4 + (1 - chromaticDecay) * 1.6);
+            const fg = ictx.createLinearGradient(cx - fw, cy, cx + fw, cy);
+            fg.addColorStop(0, 'rgba(42,245,120,0)');
+            fg.addColorStop(0.5, `rgba(175,255,206,${chromaticDecay * 0.55})`);
+            fg.addColorStop(1, 'rgba(42,245,120,0)');
+            ictx.fillStyle = fg; ictx.fillRect(cx - fw, cy - 1.1, fw * 2, 2.2);
+            ictx.restore();
+          }
+        }
+
+        // Master Icon Group
+        ictx.save();
+        ictx.translate(cx, cy); ictx.scale(masterScale, masterScale); ictx.translate(-cx, -cy);
+
+        const sqA = easeOutCubic(invLerp(0.46, 0.68, p));
+        if (sqA > 0.004) {
+          const curSq = sqSize * lerp(0.84, 1.0, easeOutQuart(invLerp(0.46, 0.70, p)));
+          ictx.save(); ictx.globalAlpha = sqA;
+          drawSuperellipse(ictx, cx, cy, curSq, 4.6);
+          const sqBg = ictx.createRadialGradient(cx, cy, curSq * 0.02, cx, cy, curSq * 0.62);
+          sqBg.addColorStop(0.0, `rgba(34,214,100,${clamp(0.30 + impactDecay * 0.32, 0, 0.72)})`);
+          sqBg.addColorStop(0.42, `rgba(14,78,38,${0.44 + impactDecay * 0.22})`);
+          sqBg.addColorStop(0.80, '#070d09'); sqBg.addColorStop(1.0, '#040605');
+          ictx.fillStyle = sqBg; ictx.fill();
+
+          const rimAngle = timeSec * 1.35;
+          const rx = Math.cos(rimAngle) * curSq * 0.62, ry = Math.sin(rimAngle) * curSq * 0.62;
+          const rimG = ictx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+          rimG.addColorStop(0, `rgba(115,255,170,${0.28 + impactDecay * 0.55})`);
+          rimG.addColorStop(0.35, 'rgba(34,168,84,0.06)');
+          rimG.addColorStop(0.7, 'rgba(20,90,44,0.04)');
+          rimG.addColorStop(1, `rgba(74,245,138,${0.18 + impactDecay * 0.35})`);
+          ictx.strokeStyle = rimG; ictx.lineWidth = 1.2 + impactDecay; ictx.stroke();
+          ictx.restore();
+        }
+
+        const leadProg = easeInOutQuart(invLerp(0.16, 0.56, p));
+        const drawProg = easeInOutQuint(invLerp(0.21, 0.61, p));
+        const sScale = (sqSize * 0.475) / 100;
+        if (leadProg > 0.008 && drawProg < 0.992) {
+          ictx.save(); ictx.globalCompositeOperation = 'lighter'; ictx.lineCap = 'round';
+          tracePartialS(ictx, cx, cy, sScale, clamp(drawProg - 0.10, 0, leadProg), leadProg);
+          ictx.strokeStyle = 'rgba(165,255,202,0.82)';
+          ictx.lineWidth = Math.max(2.4, sqSize * 0.017);
+          ictx.shadowColor = '#34ff82'; ictx.shadowBlur = 18; ictx.stroke();
+          ictx.restore();
+        }
+
+        const sheenT = invLerp(0.68, 0.90, p);
+        const bufTip = renderSculptedS(drawProg, sheenT, impactDecay);
+        if (drawProg > 0.003) {
+          const dx = cx - sqSize / 2, dy = cy - sqSize / 2;
+          if (chromaticDecay > 0.03) {
+            const sh = chromaticDecay * 6.5;
+            ictx.save(); ictx.globalCompositeOperation = 'lighter'; ictx.globalAlpha = chromaticDecay * 0.42;
+            buildChromatic('#00ffd5'); ictx.drawImage(cCanvas, dx - sh, dy - sh * 0.3, sqSize, sqSize);
+            buildChromatic('#88ff2a'); ictx.drawImage(cCanvas, dx + sh, dy + sh * 0.3, sqSize, sqSize);
+            ictx.restore();
+          }
+          ictx.save();
+          ictx.shadowColor = `rgba(34,240,112,${0.46 + impactDecay * 0.5})`;
+          ictx.shadowBlur = sqSize * (0.15 + impactDecay * 0.16);
+          ictx.drawImage(sCanvas, dx, dy, sqSize, sqSize);
+          ictx.restore();
+          ictx.drawImage(sCanvas, dx, dy, sqSize, sqSize);
+
+          if (bufTip && drawProg < 0.985) {
+            const tipX = dx + (bufTip.x / S_BUF) * sqSize;
+            const tipY = dy + (bufTip.y / S_BUF) * sqSize;
+            const en = Math.sin(drawProg * Math.PI);
+            ictx.save(); ictx.globalCompositeOperation = 'lighter';
+            const pl = ictx.createRadialGradient(tipX, tipY, 0, tipX, tipY, sqSize * 0.19);
+            pl.addColorStop(0, `rgba(242,255,247,${en * 0.98})`);
+            pl.addColorStop(0.28, `rgba(68,255,142,${en * 0.72})`);
+            pl.addColorStop(0.65, `rgba(22,188,86,${en * 0.25})`);
+            pl.addColorStop(1, 'rgba(22,188,86,0)');
+            ictx.fillStyle = pl; ictx.beginPath(); ictx.arc(tipX, tipY, sqSize * 0.19, 0, Math.PI * 2); ictx.fill();
+            ictx.restore();
+            if (Math.random() < 0.85) spawnSparks(tipX, tipY, bufTip.tx, bufTip.ty);
+          }
+        }
+        ictx.restore();
+
+        // Editorial SURO Wordmark + 5-Bar Equalizer
+        const textP = easeOutQuart(invLerp(0.70, 0.92, p));
+        if (textP > 0.008) {
+          const textY = baseCy + sqSize * 0.71;
+          ictx.save();
+          ictx.beginPath(); ictx.rect(baseCx - 200, textY - 20, 400, 46); ictx.clip();
+          ictx.globalAlpha = textP; ictx.fillStyle = '#effbf3';
+          ictx.font = '600 16px -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif';
+          ictx.textAlign = 'center'; ictx.textBaseline = 'middle';
+          const word = 'SURO', tracking = lerp(14.5, 8.2, textP), charW = 10;
+          let xCur = baseCx - ((word.length - 1) * tracking + word.length * charW) / 2 + charW / 2;
+          const slideY = (1 - textP) * 22;
+          for (let i = 0; i < word.length; i++) { ictx.fillText(word[i], xCur, textY + slideY); xCur += charW + tracking; }
+          ictx.restore();
+
+          const eqP = easeOutCubic(invLerp(0.75, 0.95, p));
+          if (eqP > 0.01) {
+            const eqY = textY + 21;
+            ictx.save(); ictx.globalAlpha = eqP * 0.85;
+            [-12, -6, 0, 6, 12].forEach((ox, idx) => {
+              const wt = [0.45, 0.82, 1.0, 0.82, 0.45][idx];
+              const bh = (2.5 + 7.5 * wt * (0.55 + 0.45 * Math.sin(timeSec * 6.5 + idx * 1.15))) * eqP;
+              ictx.fillStyle = idx === 2 ? '#44ff8d' : '#24d668';
+              ictx.beginPath();
+              ictx.roundRect ? ictx.roundRect(baseCx + ox - 1.1, eqY - bh / 2, 2.2, bh, 2) : ictx.fillRect(baseCx + ox - 1.1, eqY - bh / 2, 2.2, bh);
+              ictx.fill();
+            });
+            ictx.restore();
+          }
+        }
+
+        if (grainPattern) { ictx.save(); ictx.fillStyle = grainPattern; ictx.fillRect(0, 0, IW, IH); ictx.restore(); }
+      }
+
+      function introTick(now) {
+        if (introStart === null) { introStart = now; introLast = now; }
+        const dt = Math.min((now - introLast) / 1000, 0.05);
+        introLast = now;
+        const elapsed = now - introStart;
+        const p = clamp(elapsed / INTRO_DUR);
+        renderIntroFrame(p, dt, elapsed / 1000);
+        if (p < 1) {
+          introRaf = requestAnimationFrame(introTick);
+        } else {
+          introExitTimer = setTimeout(hideSplash, 260);
+        }
+      }
+
+      function launchIntro() {
+        if (reducedMotion) { hideSplash(); return; }
+        if (introRaf) cancelAnimationFrame(introRaf);
+        clearTimeout(introExitTimer);
+        splashEl.classList.remove('is-gone', 'is-hidden');
+        resizeIntro();
+        initIntroParticles();
+        introStart = null; introLast = null;
+        playCinemaAudio(INTRO_DUR);
+        introRaf = requestAnimationFrame(introTick);
+      }
+
+      document.getElementById('splash-skip-btn').addEventListener('click', hideSplash);
+      document.getElementById('replay-intro-btn').addEventListener('click', () => {
+        introSoundEnabled = true;
+        document.getElementById('splash-sound-btn').textContent = 'Audio: On';
+        launchIntro();
+      });
+      const splashSoundBtn = document.getElementById('splash-sound-btn');
+      splashSoundBtn.addEventListener('click', () => {
+        introSoundEnabled = !introSoundEnabled;
+        splashSoundBtn.textContent = introSoundEnabled ? 'Audio: On' : 'Audio: Off';
+        if (introSoundEnabled) launchIntro();
+      });
+
+      // =========================================================================
+      // PART 2: LIVE GITHUB RELEASE AUTO-SYNC
+      // =========================================================================
+      async function syncLiveRelease() {
+        try {
+          const res = await fetch(RELEASES_API, { headers: { Accept: 'application/vnd.github+json' } });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const tag = data.tag_name || 'v14.1.2';
+          const notes = (data.body || '').replace(/\[FORCE\]/gi, '').trim();
+          const apk = (data.assets || []).find(a => a.name && a.name.toLowerCase().endsWith('.apk'));
+          const ipa = (data.assets || []).find(a => a.name && a.name.toLowerCase().endsWith('.ipa'));
+          const sizeStr = apk && apk.size ? (apk.size / (1024 * 1024)).toFixed(1) + ' MB' : 'Signed';
+          const ipaSizeStr = ipa && ipa.size ? (ipa.size / (1024 * 1024)).toFixed(1) + ' MB' : '';
+          const pubStr = data.published_at ? new Date(data.published_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Stable';
+
+          const set = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
+          set('nav-ver', tag);
+          set('hero-badge-txt', 'Release ' + tag + ' · Pure OLED Engine');
+          set('hero-stat-ver', tag);
+          set('hero-stat-size', sizeStr);
+          set('phone-vault-ver', tag);
+          set('vault-ver-pill', 'Latest Signed Release · ' + tag);
+          set('vault-pkg-size', 'Android: ' + (apk ? apk.name : 'Suro-Music.apk') + (sizeStr !== 'Signed' ? ' (' + sizeStr + ')' : ''));
+          set('vault-ipa-size', 'iOS: ' + (ipa ? ipa.name : 'Suro-Music.ipa') + (ipaSizeStr ? ' (' + ipaSizeStr + ')' : ''));
+          set('vault-pub-date', 'Published: ' + pubStr);
+          if (notes) set('vault-changelog', notes);
+          if (apk && apk.browser_download_url) {
+            document.getElementById('hero-apk-link').href = apk.browser_download_url;
+            document.getElementById('vault-apk-btn').href = apk.browser_download_url;
+          }
+          if (ipa && ipa.browser_download_url) {
+            const heroIpa = document.getElementById('hero-ipa-link');
+            const vaultIpa = document.getElementById('vault-ipa-btn');
+            const cardIpa = document.getElementById('sidestore-ipa-link');
+            if (heroIpa) heroIpa.href = ipa.browser_download_url;
+            if (vaultIpa) vaultIpa.href = ipa.browser_download_url;
+            if (cardIpa) cardIpa.href = ipa.browser_download_url;
+          }
+          if (data.html_url) document.getElementById('vault-gh-link').href = data.html_url;
+        } catch (_e) {
+          const s = document.getElementById('hero-sync-status');
+          if (s) s.textContent = 'VERIFIED v14.1.2';
+        }
+      }
+      syncLiveRelease();
+
+      // Copy SideStore URL
+      document.getElementById('copy-sidestore-btn').addEventListener('click', async () => {
+        let ok = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(IOS_FEED_URL);
+            ok = true;
+          }
+        } catch (_e) {}
+        if (!ok) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = IOS_FEED_URL; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+            ok = true;
+          } catch (_e) {}
+        }
+        showToast(ok ? 'SideStore iOS feed URL copied!' : IOS_FEED_URL);
+      });
+
+      // =========================================================================
+      // PART 3: LIVE WEB AUDIO ENGINE + REAL 5-BAND PARAMETRIC EQ
+      // =========================================================================
+      let audioCtx = null, analyser = null, masterGain = null, eqFilters = [], activeOscs = [];
+      let isPlaying = false, currentPreset = 'emerald', audioEnergy = 0, masterVol = 0.55;
+      const EQ_FREQS = [60, 230, 910, 3600, 14000];
+      const eqGains = [3, 1, 0, 2, 4];
+
+      const TRACKS = [
+        { title: 'Midnight Emerald', artist: 'Suro Originals · 01/03', preset: 'emerald', badge: 'LOSSLESS', dur: '3:48' },
+        { title: 'Obsidian Sub-Zero', artist: 'Suro Acoustics · 02/03', preset: 'sub', badge: 'HI-RES 24B', dur: '4:12' },
+        { title: 'Glass Resonance', artist: 'Suro Spatial · 03/03', preset: 'crystal', badge: 'SPATIAL', dur: '3:26' },
+      ];
+      let trackIdx = 0;
+
+      const SOUND_PRESETS = {
+        emerald: { freqs: [130.81, 196.0, 246.94, 329.63], type: 'sine', lfo: 0.35 },
+        sub:     { freqs: [65.41, 98.0, 130.81, 164.81],   type: 'triangle', lfo: 0.22 },
+        crystal: { freqs: [261.63, 329.63, 392.0, 587.33], type: 'sine', lfo: 0.58 },
+      };
+
+      function ensureAudioGraph() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        if (!audioCtx) {
+          audioCtx = new AC();
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 128;
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.001;
+
+          // Build real 5-band BiquadFilter chain
+          eqFilters = EQ_FREQS.map((freq, idx) => {
+            const f = audioCtx.createBiquadFilter();
+            f.type = idx === 0 ? 'lowshelf' : idx === 4 ? 'highshelf' : 'peaking';
+            f.frequency.value = freq;
+            f.Q.value = 1.1;
+            f.gain.value = eqGains[idx];
+            return f;
+          });
+          for (let i = 0; i < eqFilters.length - 1; i++) eqFilters[i].connect(eqFilters[i + 1]);
+          eqFilters[eqFilters.length - 1].connect(masterGain);
+          masterGain.connect(analyser);
+          analyser.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return true;
+      }
+
+      function stopOscs() {
+        activeOscs.forEach(n => { try { n.stop(); n.disconnect(); } catch (_e) {} });
+        activeOscs = [];
+      }
+
+      function startSynth() {
+        if (!ensureAudioGraph()) { showToast('Web Audio unavailable'); return; }
+        stopOscs();
+        const cfg = SOUND_PRESETS[currentPreset] || SOUND_PRESETS.emerald;
+        cfg.freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = cfg.type;
+          osc.frequency.value = f;
+          osc.detune.value = (idx - 1.5) * 4.5;
+          g.gain.value = 0.14 / cfg.freqs.length;
+          osc.connect(g);
+          g.connect(eqFilters[0]);
+          osc.start();
+          activeOscs.push(osc);
+        });
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.linearRampToValueAtTime(masterVol * 0.48, audioCtx.currentTime + 0.4);
+        isPlaying = true;
+        updatePlayIcons();
+      }
+
+      function stopSynth() {
+        if (audioCtx && masterGain) {
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.25);
+          setTimeout(stopOscs, 270);
+        }
+        isPlaying = false;
+        updatePlayIcons();
+      }
+
+      function toggleSynth() { if (isPlaying) stopSynth(); else startSynth(); }
+
+      function updatePlayIcons() {
+        const path = isPlaying ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>' : '<path d="M8 5v14l11-7z"/>';
+        document.querySelectorAll('.play-svg-icon').forEach(svg => { svg.innerHTML = path; });
+        document.querySelectorAll('.eq-sync').forEach(el => el.classList.toggle('eq-paused', !isPlaying));
+        const dot = document.getElementById('nav-audio-dot');
+        const txt = document.getElementById('nav-audio-txt');
+        if (dot) dot.className = isPlaying ? 'w-2 h-2 rounded-full bg-suro shadow-[0_0_10px_#22E26A]' : 'w-2 h-2 rounded-full bg-white/40';
+        if (txt) txt.textContent = isPlaying ? 'Live' : 'Synth';
+      }
+
+      document.getElementById('nav-audio-btn').addEventListener('click', toggleSynth);
+      document.getElementById('hero-play-btn').addEventListener('click', toggleSynth);
+      document.getElementById('phone-play').addEventListener('click', toggleSynth);
+
+      // Live 5-Band EQ Sliders
+      document.querySelectorAll('.eq-slider').forEach(sl => {
+        sl.addEventListener('input', () => {
+          const band = Number(sl.getAttribute('data-band'));
+          const val = Number(sl.value);
+          eqGains[band] = val;
+          const lbl = document.getElementById('eq-val-' + band);
+          if (lbl) lbl.textContent = (val > 0 ? '+' : '') + val + 'dB';
+          if (eqFilters[band] && audioCtx) eqFilters[band].gain.setTargetAtTime(val, audioCtx.currentTime, 0.04);
+        });
+      });
+      document.getElementById('eq-reset-btn').addEventListener('click', () => {
+        document.querySelectorAll('.eq-slider').forEach((sl, idx) => {
+          sl.value = 0; eqGains[idx] = 0;
+          const lbl = document.getElementById('eq-val-' + idx);
+          if (lbl) lbl.textContent = '0dB';
+          if (eqFilters[idx] && audioCtx) eqFilters[idx].gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+        });
+        showToast('Parametric EQ reset to Flat');
+      });
+
+      // Track Switcher on 3D Phone
+      let progPct = 34;
+      function renderTrackInfo() {
+        const t = TRACKS[trackIdx];
+        document.getElementById('phone-track-title').textContent = t.title;
+        document.getElementById('phone-track-artist').textContent = t.artist;
+        document.getElementById('phone-track-badge').textContent = t.badge;
+        document.getElementById('phone-tot-time').textContent = t.dur;
+        currentPreset = t.preset;
+        progPct = 12;
+        updateScrubber();
+        if (isPlaying) startSynth();
+      }
+      document.getElementById('phone-prev').addEventListener('click', () => { trackIdx = (trackIdx + TRACKS.length - 1) % TRACKS.length; renderTrackInfo(); });
+      document.getElementById('phone-next').addEventListener('click', () => { trackIdx = (trackIdx + 1) % TRACKS.length; renderTrackInfo(); });
+      let favOn = true;
+      document.getElementById('phone-fav-btn').addEventListener('click', function () {
+        favOn = !favOn;
+        this.classList.toggle('text-suro', favOn);
+        this.classList.toggle('text-white/30', !favOn);
+        showToast(favOn ? 'Saved to Suro Favorites' : 'Removed from Favorites');
+      });
+      document.getElementById('phone-scrub-track').addEventListener('click', function (e) {
+        const r = this.getBoundingClientRect();
+        progPct = clamp(((e.clientX - r.left) / r.width) * 100, 2, 98);
+        updateScrubber();
+      });
+      function updateScrubber() {
+        document.getElementById('phone-scrub-fill').style.width = progPct + '%';
+        const sec = Math.round((progPct / 100) * 228);
+        document.getElementById('phone-cur-time').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+      }
+      setInterval(() => {
+        if (isPlaying) { progPct = progPct >= 100 ? 0 : progPct + 0.55; updateScrubber(); }
+      }, 420);
+
+      // Lyrics auto-highlight
+      let lyrI = 1;
+      setInterval(() => {
+        const ls = document.querySelectorAll('#phone-lyrics-box .p-lyric');
+        if (!ls.length) return;
+        lyrI = (lyrI + 1) % ls.length;
+        ls.forEach((el, idx) => {
+          if (idx === lyrI) {
+            el.className = 'p-lyric text-lg font-extrabold text-suro leading-snug transition-all duration-500';
+            el.style.textShadow = '0 0 22px rgba(34,226,106,0.5)';
+          } else {
+            el.className = 'p-lyric text-sm font-semibold text-white/25 transition-all duration-500';
+            el.style.textShadow = 'none';
+          }
+        });
+      }, 2700);
+
+      // =========================================================================
+      // PART 4: 4-ACT 3D PHONE THEATRE + 3D ISOMETRIC LAYER INSPECTOR
+      // =========================================================================
+      let activeAct = 0, manualLockUntil = 0;
+      function setAct(idx, manual) {
+        activeAct = idx;
+        if (manual) manualLockUntil = Date.now() + 2200;
+        for (let i = 0; i < 4; i++) {
+          const scr = document.getElementById('theatre-act-' + i);
+          if (scr) scr.classList.toggle('active', i === idx);
+        }
+        document.querySelectorAll('.theatre-pill').forEach(p => {
+          const on = Number(p.getAttribute('data-act')) === idx;
+          p.className = on
+            ? 'theatre-pill px-3.5 py-1.5 rounded-full text-[11px] font-mono font-bold bg-suro text-black transition-all'
+            : 'theatre-pill px-3.5 py-1.5 rounded-full text-[11px] font-mono font-semibold text-white/70 hover:text-white transition-all';
+        });
+        document.querySelectorAll('.theatre-step').forEach(st => {
+          const on = Number(st.getAttribute('data-step')) === idx;
+          st.style.borderColor = on ? 'rgba(34, 226, 106, 0.52)' : 'rgba(255, 255, 255, 0.08)';
+        });
+      }
+      document.querySelectorAll('.theatre-pill').forEach(b => b.addEventListener('click', () => setAct(Number(b.getAttribute('data-act')), true)));
+      document.querySelectorAll('.theatre-step').forEach(s => s.addEventListener('click', () => setAct(Number(s.getAttribute('data-step')), true)));
+
+      // =========================================================================
+      // PART 6: THREE.JS 3D SPATIAL OBSERVATORY (MULTI-RING + MORPH CORE + FLY-THROUGH)
+      // =========================================================================
+      let renderer = null, scene = null, camera = null, masterGroup = null, ring1 = null, ring2 = null, ring3 = null, coreMesh = null, starField = null;
+      const webglCanvas = document.getElementById('webgl-canvas');
+
+      function initThreeObservatory() {
+        if (!webglCanvas || typeof THREE === 'undefined') return;
+        try {
+          renderer = new THREE.WebGLRenderer({ canvas: webglCanvas, antialias: !isMobile, alpha: true, powerPreference: 'high-performance' });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.4 : 2));
+          renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+          scene = new THREE.Scene();
+          camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 120);
+          camera.position.set(0, 0, 12);
+
+          masterGroup = new THREE.Group();
+          scene.add(masterGroup);
+
+          // 3 Tilted Concentric Emerald Orbital Rings
+          const mkRing = (r, tube, op, col) => new THREE.Mesh(
+            new THREE.TorusGeometry(r, tube, 14, isMobile ? 72 : 120),
+            new THREE.MeshBasicMaterial({ color: col, wireframe: true, transparent: true, opacity: op })
+          );
+          ring1 = mkRing(3.3, 0.055, 0.28, 0x22E26A);
+          ring2 = mkRing(4.2, 0.04, 0.18, 0x4AFF91);
+          ring3 = mkRing(5.1, 0.03, 0.12, 0x16A34A);
+          ring1.rotation.set(0.6, 0.3, 0);
+          ring2.rotation.set(-0.8, 0.5, 0.4);
+          ring3.rotation.set(0.3, -0.7, 0.9);
+          masterGroup.add(ring1, ring2, ring3);
+
+          // Inner Harmonic TorusKnot Core
+          coreMesh = new THREE.Mesh(
+            new THREE.TorusKnotGeometry(1.7, 0.42, isMobile ? 64 : 110, isMobile ? 12 : 20),
+            new THREE.MeshBasicMaterial({ color: 0x22E26A, wireframe: true, transparent: true, opacity: 0.20 })
+          );
+          masterGroup.add(coreMesh);
+
+          // 3D Depth Stardust Tunnel
+          const count = isMobile ? 500 : 1350;
+          const pos = new Float32Array(count * 3);
+          for (let i = 0; i < count; i++) {
+            pos[i * 3]     = (Math.random() - 0.5) * 38;
+            pos[i * 3 + 1] = (Math.random() - 0.5) * 34;
+            pos[i * 3 + 2] = (Math.random() - 0.5) * 34 - 4;
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+          starField = new THREE.Points(geo, new THREE.PointsMaterial({
+            color: 0x39FF88, size: isMobile ? 0.075 : 0.058, transparent: true, opacity: 0.56
+          }));
+          scene.add(starField);
+        } catch (_e) {
+          renderer = null;
+        }
+      }
+
+      // =========================================================================
+      // PART 7: SCROLL CHOREOGRAPHY, MOUSE PARALLAX & MAIN 60FPS LOOP
+      // =========================================================================
+      let scrollProg = 0, smoothScroll = 0, scrollVel = 0, lastScrollY = 0;
+      let mouseX = 0, mouseY = 0;
+      let pRotY = -14, pRotX = 5;
+
+      const scrollRail = document.getElementById('scroll-rail');
+      const hudFill = document.getElementById('hud-scroll-fill');
+      const hudPct = document.getElementById('hud-pct-label');
+      const hudAct = document.getElementById('hud-act-label');
+      const phoneBody = document.getElementById('phone-3d-body');
+      const heroMono = document.getElementById('hero-monolith');
+      const cursorGlow = document.getElementById('cursor-glow');
+
+      const HUD_SECTIONS = [
+        { p: 0.0,  lbl: '01 · HERO' },
+        { p: 0.32, lbl: '02 · 3D SHOWCASE' },
+        { p: 0.72, lbl: '03 · DOWNLOAD' },
+      ];
+
+      function onScroll() {
+        const y = window.scrollY;
+        scrollVel = Math.min(2.5, Math.abs(y - lastScrollY) / 40);
+        lastScrollY = y;
+        const maxH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        scrollProg = clamp(y / maxH);
+        const pct = Math.round(scrollProg * 100);
+        if (scrollRail) scrollRail.style.width = (scrollProg * 100).toFixed(2) + '%';
+        if (hudFill) hudFill.style.height = Math.max(8, pct) + '%';
+        if (hudPct) hudPct.textContent = String(pct).padStart(2, '0') + '%';
+        if (hudAct) {
+          let cur = HUD_SECTIONS[0].lbl;
+          HUD_SECTIONS.forEach(s => { if (scrollProg >= s.p) cur = s.lbl; });
+          hudAct.textContent = cur;
+        }
+
+        // Auto-sync 4-Act Theatre on scroll
+        if (Date.now() > manualLockUntil) {
+          const steps = document.querySelectorAll('.theatre-step');
+          const mid = window.innerHeight * 0.44;
+          let best = activeAct, bestDist = Infinity;
+          steps.forEach(st => {
+            const r = st.getBoundingClientRect();
+            const d = Math.abs((r.top + r.height * 0.35) - mid);
+            if (d < bestDist && r.top < window.innerHeight && r.bottom > 0) {
+              bestDist = d; best = Number(st.getAttribute('data-step'));
+            }
+          });
+          if (best !== activeAct) setAct(best, false);
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      if (!isMobile) {
+        window.addEventListener('mousemove', (e) => {
+          mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+          mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+          if (cursorGlow) {
+            cursorGlow.style.opacity = '1';
+            cursorGlow.style.left = e.clientX + 'px';
+            cursorGlow.style.top = e.clientY + 'px';
+          }
+          if (heroMono && !reducedMotion) {
+            heroMono.style.transform = `rotateY(${(mouseX * 10).toFixed(2)}deg) rotateX(${(-mouseY * 8).toFixed(2)}deg)`;
+          }
+        }, { passive: true });
+
+        document.querySelectorAll('.holo-card').forEach(c => {
+          c.addEventListener('mousemove', (e) => {
+            const r = c.getBoundingClientRect();
+            c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+            c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+          });
+        });
+
+        document.querySelectorAll('.magnetic-btn').forEach(b => {
+          b.addEventListener('mousemove', (e) => {
+            const r = b.getBoundingClientRect();
+            b.style.transform = `translate3d(${((e.clientX - (r.left + r.width / 2)) * 0.16).toFixed(1)}px, ${((e.clientY - (r.top + r.height / 2)) * 0.16).toFixed(1)}px, 0)`;
+          });
+          b.addEventListener('mouseleave', () => { b.style.transform = 'translate3d(0,0,0)'; });
+        });
+      }
+
+      // Reveal Observer
+      const revEls = document.querySelectorAll('.reveal-motion');
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((entries) => {
+          entries.forEach(en => {
+            if (en.isIntersecting) { en.target.classList.add('in-view'); obs.unobserve(en.target); }
+          });
+        }, { threshold: 0.1 });
+        revEls.forEach(el => obs.observe(el));
+      } else {
+        revEls.forEach(el => el.classList.add('in-view'));
+      }
+
+      window.addEventListener('resize', () => {
+        resizeIntro();
+        if (renderer && camera) {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight, false);
+        }
+      });
+
+      let mainRaf = null;
+      function mainLoop(time) {
+        mainRaf = requestAnimationFrame(mainLoop);
+        smoothScroll += (scrollProg - smoothScroll) * 0.075;
+        scrollVel *= 0.92;
+
+        // 1. 4-Act 3D Phone Spring Rotation
+        if (phoneBody && !reducedMotion) {
+          const targets = [
+            { y: -14, x: 5 },
+            { y: 14,  x: 3 },
+            { y: -8,  x: 7 },
+            { y: 6,   x: 4 },
+          ];
+          const t = targets[activeAct] || targets[0];
+          pRotY += ((t.y + mouseX * 10) - pRotY) * 0.08;
+          pRotX += ((t.x - mouseY * 7) - pRotX) * 0.08;
+          phoneBody.style.transform = `rotateY(${pRotY.toFixed(2)}deg) rotateX(${pRotX.toFixed(2)}deg)`;
+        }
+
+        // 2. Sample Live Web Audio Energy for 3D Observatory Pulse
+        if (analyser && isPlaying) {
+          const bins = new Uint8Array(analyser.frequencyBinCount);
+          analyser.getByteFrequencyData(bins);
+          let sum = 0;
+          for (let i = 0; i < bins.length; i++) sum += bins[i];
+          audioEnergy = (sum / (bins.length * 255)) * 1.4;
+        } else {
+          audioEnergy *= 0.92;
+        }
+
+        // 3. Render 3D Spatial Observatory
+        if (renderer && scene && camera && masterGroup) {
+          const pulse = 1 + (isPlaying ? audioEnergy * 0.34 : Math.sin(time * 0.0014) * 0.035);
+          masterGroup.scale.set(pulse, pulse, pulse);
+
+          ring1.rotation.z = time * 0.00032 + smoothScroll * 3.4;
+          ring2.rotation.x = -0.8 + time * 0.00024 + smoothScroll * 2.6;
+          ring3.rotation.y = -0.7 - time * 0.0002 + smoothScroll * 3.0;
+          coreMesh.rotation.x = time * 0.00025 + smoothScroll * 2.8;
+          coreMesh.rotation.y = time * 0.00034 - smoothScroll * 2.4;
+
+          // Scroll-driven Z fly-through + velocity dolly push
+          camera.position.z = 12 - smoothScroll * 5.2 - scrollVel * 0.45;
+          camera.position.x = Math.sin(smoothScroll * Math.PI * 1.6) * 2.5 + mouseX * 0.85;
+          camera.position.y = Math.cos(smoothScroll * Math.PI * 1.2) * 0.9 - smoothScroll * 1.5 - mouseY * 0.6;
+          camera.lookAt(0, 0, 0);
+
+          if (starField) {
+            starField.rotation.y = time * 0.00009 + smoothScroll * 1.0;
+            starField.rotation.z = smoothScroll * 0.45;
+          }
+          renderer.render(scene, camera);
+        }
+      }
+
+      window.addEventListener('load', () => {
+        initThreeObservatory();
+        onScroll();
+        launchIntro();
+        if (mainRaf) cancelAnimationFrame(mainRaf);
+        mainRaf = requestAnimationFrame(mainLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
