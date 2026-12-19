@@ -14,11 +14,11 @@
       "tintColor": "#22E26A",
       "versions": [
         {
-          "version": "14.1.4",
-          "date": "2026-12-18T12:14:11Z",
-          "localizedDescription": "# \u2726 Suro Music v14.1.4  **Tag:** `v14.1.4` \u00b7 **Build:** `160`  A major creative and social update introducing the new **Suro Studio Hub**, **Living Story Canvas**, **Suro Blend**, and seamless **Google Sign-In**.  ## \u2728 What's New - **Suro Living Story Canvas:** Experience your music on a smooth 60fps procedural visual canvas with a distraction-free minimal HUD, quick playback controls, and one-tap **Video Export** (with the `\u2022 Suro` watermark). - **Suro Blend:** Connect your music taste with friends using invite codes and discover your shared listening match. - **Suro Studio Hub (`\u2726`):** Quick access to Suro's Living Canvas, Blend, Ambient Soundscapes, and listening tools from one place. - **Google Sign-In & Account Sync:** Fast, one-tap Google Sign-In powered by Android Credential Manager for seamless access across updates.  ## \ud83d\udee1\ufe0f Improvements & Fixes - Refined in-app experience with cleaner, Suro-native settings and restricted internal developer options. - Performance and stability improvements for smooth 60fps rendering on all Android devices. - Full compatibility with the built-in Suro Auto-Updater for future releases.  ## \ud83d\udcf2 Installation - **Existing users:** Update directly through the in-app updater or install the new `Suro-Music.apk` over your current version (no data loss). - **New users:** Download `Suro-Music.ipa` from the Assets below and install.",
-          "downloadURL": "https://github.com/Anshul8585/suro-releases/releases/download/v14.1.4/Suro-Music.ipa",
-          "size": 50973896,
+          "version": "14.1.5",
+          "date": "2026-12-19T01:18:00Z",
+          "localizedDescription": "Suro Music iOS release.",
+          "downloadURL": "https://github.com/Anshul8585/suro-releases/releases/download/v14.1.5/Suro-Music.ipa",
+          "size": 51126711,
           "minOSVersion": "16.0"
         }
       ]
