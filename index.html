@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050807">
+<title>Suro Music — Pure sound, zero noise</title>
+<meta name="description" content="Suro Music for Android and iOS. No ads, synced lyrics, EQ, offline vault and in-app updates.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-70 -90 140 180'%3E%3Cpath d='M46-56C24-78-36-74-45-40S-16-3 8 5s45 39 24 60-67 9-81-18' fill='none' stroke='%23D49A5B' stroke-width='22' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#050807;--line:#394A40;--sage:#B0D5C6;--brass:#D49A5B;--gold:#EFE1BC;--bone:#F2E9DA;--mut:#B6B6A8}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--bone);font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+#gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bar{position:fixed;top:0;left:0;height:2px;width:100%;background:linear-gradient(90deg,var(--sage),var(--brass));transform-origin:0 0;transform:scaleX(0);z-index:5}
+header,section,footer{position:relative;z-index:1;padding-left:max(6vw,20px);padding-right:max(6vw,20px)}
+header{position:absolute;width:100%;display:flex;justify-content:space-between;align-items:center;padding-top:calc(18px + env(safe-area-inset-top))}
+a{color:var(--sage)}
+.brand{font-weight:800;letter-spacing:.3em}
+#ver{border:1px solid var(--line);border-radius:99px;padding:4px 14px;font-size:14px;text-decoration:none}
+section{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:80px;padding-bottom:60px}
+.c{max-width:500px;opacity:0;transform:translateY(50px);filter:blur(8px);transition:1s cubic-bezier(.16,1,.3,1)}
+.on .c{opacity:1;transform:none;filter:none}
+.r{align-items:flex-end}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:600;line-height:1.02;letter-spacing:-.02em;margin-bottom:18px}
+h1{font-size:clamp(54px,10vw,128px)}h2{font-size:clamp(38px,5.5vw,70px)}
+p{color:var(--mut)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.b{display:inline-block;padding:14px 24px;border-radius:99px;border:1px solid var(--line);background:#0b100ecc;color:var(--bone);font:600 16px system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .2s,box-shadow .3s}
+.b small{display:block;font-weight:400;font-size:12px;opacity:.75}
+.p{background:linear-gradient(120deg,var(--gold),var(--brass));color:#1a1006;border:0}
+.b:hover{box-shadow:0 8px 40px #d49a5b55}.b:active{transform:scale(.96)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.ly{list-style:none;margin-top:28px;font:600 24px/1.9 Georgia,serif}
+.ly li{color:#53635a;transition:.4s}.ly li.a{color:var(--gold);transform:translateX(12px)}
+.eq{display:flex;gap:10px;margin-top:28px}
+.eq label{flex:1;text-align:center;font-size:12px;color:var(--mut)}
+.eq input{writing-mode:vertical-lr;direction:rtl;height:130px;width:100%;accent-color:var(--brass)}
+.panel{background:#0b100ee6;border:1px solid var(--line);border-radius:24px;padding:24px;margin-top:20px}
+h3{font-size:19px;margin-bottom:8px}
+ol{padding-left:20px;color:var(--mut)}
+#dl .c{max-width:760px;width:100%}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 16px}
+code{display:block;font-size:12px;word-break:break-all;color:var(--sage);margin:10px 0}
+#notes{white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto;color:var(--mut);font-size:15px;margin:8px 0}
+footer{padding-top:24px;padding-bottom:calc(32px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:20px;flex-wrap:wrap;font-size:14px;background:var(--bg)}
+footer button{background:none;border:0;color:var(--sage);font:inherit;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));translate:-50% 0;background:var(--bone);color:#111;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:20;white-space:nowrap}
+#toast.on{opacity:1}
+#intro{position:fixed;inset:0;z-index:30;background:#0B100E;transition:opacity .7s,transform .9s,visibility .9s}
+#intro.off{opacity:0;transform:scale(1.15);visibility:hidden}
+#introCanvas{display:block;width:100%;height:100%}
+#skip{position:absolute;right:20px;bottom:calc(24px + env(safe-area-inset-bottom))}
+@media(max-width:760px){section:not(#dl){justify-content:flex-end}.r{align-items:stretch}section:not(#dl) .c{text-shadow:0 2px 12px #000,0 0 30px #000}.ly{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>
+#gl{height:100lvh}
+section{overflow:hidden}.c{opacity:1;transform:none;filter:none;transition:none;will-change:transform}
+body::before{content:"";position:fixed;inset:-25%;background:radial-gradient(circle at 25% 30%,#20372f99,transparent 40%),radial-gradient(circle at 75% 70%,#b9753540,transparent 38%);animation:aur 12s ease-in-out infinite alternate;pointer-events:none}
+@keyframes aur{to{transform:translate(9%,-7%) rotate(25deg) scale(1.15)}}
+.wd{display:inline-block;white-space:nowrap}
+.b{text-shadow:none!important}.wd i{text-shadow:none;display:inline-block;font-style:normal;opacity:0;transform:translateY(.9em) rotate(12deg);transition:opacity .4s,transform .7s cubic-bezier(.2,1.5,.3,1);transition-delay:calc(var(--n)*25ms)}
+.on .wd i{opacity:1;transform:none}
+@keyframes sheen{to{background-position:-300% 0}}
+.big{position:absolute;top:14%;left:50%;z-index:-1;font:900 30vw/1 system-ui;color:transparent;-webkit-text-stroke:1px #b0d5c630;white-space:nowrap;pointer-events:none}
+.ly li.a{background:linear-gradient(90deg,var(--gold) 50%,#53635a 50%) 100% 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:fill 1.6s linear forwards}
+@keyframes fill{to{background-position:0 0}}
+.p{position:relative;overflow:hidden}.p::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#fff9,transparent);animation:sw 3s ease-in-out infinite}
+@keyframes sw{60%,100%{transform:translateX(430%)}}
+.panel{transition:transform .25s;background:radial-gradient(260px circle at var(--x,50%) var(--y,0%),#d49a5b30,transparent 70%),#0b100ee6}
+.rip{position:fixed;width:20px;height:20px;margin:-10px;border:2px solid var(--gold);border-radius:50%;pointer-events:none;z-index:10;animation:rip .7s ease-out forwards}
+@keyframes rip{to{transform:scale(9);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+<style>
+.big,body::before{will-change:transform}
+section:not(.on) *{animation-play-state:paused!important}
+.on .wd i{animation:hop 3.2s ease-in-out infinite;animation-delay:calc(var(--n)*80ms + 1s)}
+@keyframes hop{8%{translate:0 -.16em}16%,100%{translate:0 0}}
+.c>:not(h1):not(h2){opacity:0;translate:-48px 0;transition:opacity .6s .3s,translate .8s .3s cubic-bezier(.2,1.3,.3,1),transform .25s}
+.r .c>:not(h1):not(h2){translate:48px 0}.on .c>:not(h1):not(h2){opacity:1;translate:0 0}
+.nt{position:fixed;top:100%;z-index:1;color:var(--brass);opacity:.45;pointer-events:none;animation:up linear infinite}
+@keyframes up{50%{transform:translate(45px,-60vh) rotate(25deg)}to{transform:translate(-15px,-120vh) rotate(-20deg)}}
+.rb{position:relative;z-index:1;width:112%;margin-left:-6%;rotate:-3deg;overflow:hidden;background:var(--brass);color:#1a1006;font:800 20px/2.4 system-ui;white-space:nowrap}
+.rb.al{rotate:3deg;background:var(--sage)}
+.rb div{display:inline-block;animation:mq 18s linear infinite;will-change:transform}.al div{animation-direction:reverse}
+@keyframes mq{to{transform:translateX(-50%)}}
+.bars{position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;gap:4px;z-index:-1;opacity:.35}
+.bars b{flex:1;background:linear-gradient(var(--brass),var(--sage));transform-origin:bottom;animation:bz .9s ease-in-out infinite alternate}
+@keyframes bz{from{transform:scaleY(.1)}}
+.vinyl{width:118px;height:118px;border-radius:50%;margin-bottom:18px;display:grid;place-items:center;background:repeating-radial-gradient(#111a15 0 3px,#2b4036 4px 5px);border:2px solid var(--brass);animation:spin 3s linear infinite}
+.vinyl span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--brass);color:#1a1006;font:800 24px Georgia,serif}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sv{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:14px}
+.sv i{display:block;height:100%;background:linear-gradient(90deg,var(--sage),var(--gold));transform-origin:left;animation:sv 2.4s ease-in-out infinite}
+@keyframes sv{from{transform:scaleX(0)}75%,to{transform:scaleX(1)}}
+.panel{position:relative;overflow:hidden}
+.panel::before{content:"";position:absolute;top:0;left:0;width:40%;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);animation:ln 2.2s linear infinite}
+@keyframes ln{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+#ver::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--brass);margin-right:7px;animation:bl 1s ease-in-out infinite alternate}
+@keyframes bl{to{opacity:.2;transform:scale(1.6)}}
+</style>
+</head>
+<body>
+<div id="intro" class="off"><canvas id="introCanvas"></canvas><div hidden><div id="previewHud"></div><button id="replayBtn"></button><button id="slowBtn"></button><div id="beatLabel"></div></div><button class="b" id="skip">Skip intro</button></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="bar"></div>
+<header><span class="brand">SURO</span><a id="ver" data-rel href="https://github.com/Anshul8585/suro-releases/releases/latest">v14.1.9</a></header>
+
+<section id="hero"><div class="c">
+<h1>Pure sound.<br>Zero noise.</h1>
+<p>Suro Music for Android and iOS. No ads, true OLED black, and it stays out of the way of your song.</p>
+<div class="btns">
+<a class="b p" data-apk href="https://github.com/Anshul8585/suro-releases/releases/latest/download/Suro-Music.apk">Download for Android<small data-apkm>Suro-Music.apk</small></a>
+<a class="b" data-ipa href="https://github.com/Anshul8585/suro-releases/releases/latest/download/Suro-Music.ipa">Download for iOS<small data-ipam>Suro-Music.ipa</small></a>
+</div></div></section>
+
+<section class="r"><div class="c">
+<h2>Lyrics that move with you</h2>
+<p>Synced lyrics follow the song line by line.</p>
+<ul class="ly"><li>The night turns down its light</li><li>One line begins to glow</li><li>You never lose your place</li><li>Just sing, and let it flow</li></ul>
+</div></section>
+
+<section><div class="c">
+<h2>Shape your sound</h2>
+<p>Five bands. Drag a slider and watch the bars answer. This is a visual preview.</p>
+<div class="eq"><label><input type="range" min="1" max="10" value="7">60Hz</label><label><input type="range" min="1" max="10" value="5">230Hz</label><label><input type="range" min="1" max="10" value="4">910Hz</label><label><input type="range" min="1" max="10" value="6">3.6k</label><label><input type="range" min="1" max="10" value="8">14k</label></div>
+</div></section>
+
+<section class="r"><div class="c">
+<h2>Offline, and always current</h2>
+<p>Keep your songs in the offline vault. On Android, new versions arrive through the in-app updater.</p>
+</div></section>
+
+<section id="dl"><div class="c">
+<h2>Get Suro</h2>
+<div class="btns">
+<a class="b p" data-apk href="https://github.com/Anshul8585/suro-releases/releases/latest/download/Suro-Music.apk">Android APK<small data-apkm>Suro-Music.apk</small></a>
+<a class="b" data-ipa href="https://github.com/Anshul8585/suro-releases/releases/latest/download/Suro-Music.ipa">iOS IPA<small data-ipam>Suro-Music.ipa</small></a>
+<a class="b" href="https://github.com/Anshul8585/suro-releases/releases">All releases</a>
+</div>
+<div class="g">
+<div class="panel"><h3>Android</h3><ol><li>Download the APK.</li><li>Allow “Install unknown apps” when Android asks.</li><li>Open Suro. Later updates come inside the app.</li></ol></div>
+<div class="panel"><h3>iOS</h3><p>Install the IPA with SideStore or AltStore, or add this source feed.</p><code id="feed">https://raw.githubusercontent.com/Anshul8585/suro-releases/main/suro-ios-source.json</code><button class="b" id="copy">Copy feed URL</button></div>
+</div>
+<div class="panel"><h3>What’s new</h3><p id="date">Checking the latest release…</p><div id="notes"></div><a data-rel href="https://github.com/Anshul8585/suro-releases/releases/latest">View release notes</a></div>
+</div></section>
+
+<footer><span>SURO Music</span><a href="https://github.com/Anshul8585/suro-releases">GitHub</a><button id="again">Replay intro</button></footer>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+function bootIntro(){
+
+    const canvas = document.getElementById('introCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+    const previewHud = document.getElementById('previewHud');
+    const replayBtn = document.getElementById('replayBtn');
+    const slowBtn = document.getElementById('slowBtn');
+    const beatLabel = document.getElementById('beatLabel');
+
+    const isAndroidWebView = !!(window.SuroIntroBridge && window.SuroIntroBridge.onIntroFinished);
+    if (isAndroidWebView && previewHud) {
+      previewHud.style.display = 'none';
+    }
+
+    // Organic fine cinema grain tile
+    const grainCanvas = document.createElement('canvas');
+    grainCanvas.width = 180;
+    grainCanvas.height = 180;
+    let grainPattern = null;
+    (function buildFilmGrain() {
+      const gCtx = grainCanvas.getContext('2d');
+      const img = gCtx.createImageData(180, 180);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = (Math.random() * 255) | 0;
+        d[i] = v;
+        d[i + 1] = v;
+        d[i + 2] = v;
+        d[i + 3] = 9;
+      }
+      gCtx.putImageData(img, 0, 0);
+      grainPattern = ctx.createPattern(grainCanvas, 'repeat');
+    })();
+
+    let W = window.innerWidth || 390;
+    let H = window.innerHeight || 844;
+    let dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+    function resizeCanvas() {
+      W = window.innerWidth || 390;
+      H = window.innerHeight || 844;
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    // Math & Easing Library (After Effects grade)
+    const clamp = (v, min = 0, max = 1) => Math.max(min, Math.min(max, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const invLerp = (a, b, v) => clamp((v - a) / (b - a));
+    const easeOutExpo = t => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t));
+    const easeInExpo = t => (t <= 0 ? 0 : Math.pow(2, 10 * t - 10));
+    const easeOutQuint = t => 1 - Math.pow(1 - t, 5);
+    const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const easeOutBack = t => {
+      const c1 = 1.70158;
+      const c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    };
+    const springSnap = t => {
+      if (t <= 0) return 0;
+      if (t >= 1) return 1;
+      return 1 - Math.exp(-7.2 * t) * Math.cos(11.5 * t);
+    };
+
+    // Locked Suro v14.1.7 Obsidian Olive x Botanical Sage x Warm Brass Palette
+    const C = {
+      bg: '#0B100E',
+      bgDeep: '#050807',
+      surface: '#19231E',
+      raised: '#20372F',
+      sage: '#B0D5C6',
+      botanical: '#A4C79E',
+      mutedSage: '#6F9B89',
+      brass: '#D49A5B',
+      copper: '#B97535',
+      goldLight: '#EFE1BC',
+      bone: '#F2E9DA',
+      muted: '#B6B6A8',
+      divider: '#394A40',
+    };
+
+    // Sculpted Suro S-Wave Bezier Path
+    const S_CURVES = [
+      [{ x: 46, y: -56 }, { x: 24, y: -78 }, { x: -36, y: -74 }, { x: -45, y: -40 }],
+      [{ x: -45, y: -40 }, { x: -53, y: -11 }, { x: -16, y: -3 }, { x: 8, y: 5 }],
+      [{ x: 8, y: 5 }, { x: 43, y: 16 }, { x: 53, y: 44 }, { x: 32, y: 65 }],
+      [{ x: 32, y: 65 }, { x: 10, y: 86 }, { x: -35, y: 74 }, { x: -49, y: 47 }],
+    ];
+
+    function sampleCubic(seg, t) {
+      const u = 1 - t;
+      const [p0, p1, p2, p3] = seg;
+      return {
+        x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+        y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
+      };
+    }
+
+    const S_POINTS = [];
+    (function buildSPath() {
+      const steps = 40;
+      for (let s = 0; s < S_CURVES.length; s++) {
+        for (let i = 0; i <= steps; i++) {
+          if (s > 0 && i === 0) continue;
+          S_POINTS.push(sampleCubic(S_CURVES[s], i / steps));
+        }
+      }
+    })();
+
+    // 3D Starfield / Bokeh Warp Particles + Collision Sparks
+    let warpStars = [];
+    let impactSparks = [];
+    let eqSeeds = [];
+
+    function initScene() {
+      warpStars = [];
+      for (let i = 0; i < 135; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 0.08 + Math.pow(Math.random(), 0.72) * 1.15;
+        warpStars.push({
+          x: Math.cos(angle) * radius,
+          y: Math.sin(angle) * radius,
+          z: 0.15 + Math.random() * 1.85,
+          size: 0.8 + Math.random() * 2.4,
+          hue: i % 3 === 0 ? 'brass' : (i % 5 === 0 ? 'gold' : 'sage'),
+          phase: Math.random() * Math.PI * 2,
+          bokeh: i % 9 === 0,
+        });
+      }
+
+      impactSparks = [];
+      for (let i = 0; i < 42; i++) {
+        const a = (i / 42) * Math.PI * 2 + (Math.random() - 0.5) * 0.18;
+        impactSparks.push({
+          angle: a,
+          speed: 75 + Math.random() * 165,
+          len: 6 + Math.random() * 18,
+          brass: i % 2 === 0,
+          delay: Math.random() * 0.04,
+        });
+      }
+
+      eqSeeds = [];
+      for (let i = 0; i < 56; i++) {
+        eqSeeds.push({
+          base: 0.25 + 0.75 * Math.abs(Math.sin(i * 0.42 + 0.5)),
+          freq: 2.2 + (i % 7) * 0.55,
+          phase: i * 0.31,
+        });
+      }
+    }
+
+    // True 3D Ring Projection Helper (splits back half z<0 and front half z>=0)
+    function project3D(x, y, z, rx, ry, rz) {
+      // Rotate X
+      let y1 = y * Math.cos(rx) - z * Math.sin(rx);
+      let z1 = y * Math.sin(rx) + z * Math.cos(rx);
+      let x1 = x;
+      // Rotate Y
+      let x2 = x1 * Math.cos(ry) + z1 * Math.sin(ry);
+      let z2 = -x1 * Math.sin(ry) + z1 * Math.cos(ry);
+      let y2 = y1;
+      // Rotate Z
+      let x3 = x2 * Math.cos(rz) - y2 * Math.sin(rz);
+      let y3 = x2 * Math.sin(rz) + y2 * Math.cos(rz);
+      const fov = 520;
+      const scale = fov / (fov + z2);
+      return { x: x3 * scale, y: y3 * scale, z: z2, scale };
+    }
+
+    function draw3DRingHalf(cx, cy, radius, rx, ry, rz, color, lineWidth, alpha, frontHalf, specularAngle) {
+      if (alpha <= 0.004) return;
+      const segs = 84;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.lineCap = 'round';
+
+      let prev = null;
+      for (let i = 0; i <= segs; i++) {
+        const theta = (i / segs) * Math.PI * 2;
+        const px = Math.cos(theta) * radius;
+        const py = Math.sin(theta) * radius;
+        const pt = project3D(px, py, 0, rx, ry, rz);
+
+        if (prev) {
+          const midZ = (prev.z + pt.z) * 0.5;
+          const isFront = midZ <= 0;
+          if (isFront === frontHalf) {
+            const depthBoost = clamp(1 - midZ / (radius * 1.4), 0.35, 1.25);
+            const spec = Math.pow(Math.max(0, Math.cos(theta - specularAngle)), 6);
+            ctx.beginPath();
+            ctx.moveTo(prev.x, prev.y);
+            ctx.lineTo(pt.x, pt.y);
+            ctx.strokeStyle = spec > 0.45 ? C.goldLight : color;
+            ctx.globalAlpha = clamp(alpha * depthBoost + spec * 0.45 * alpha, 0, 1);
+            ctx.lineWidth = lineWidth * pt.scale * (1 + spec * 0.45);
+            ctx.stroke();
+          }
+        }
+        prev = pt;
+      }
+      ctx.restore();
+    }
+
+    // Opposing Harmonic Soundwave Ribbons (Beat 2)
+    function drawHarmonicRibbons(cx, cy, unit, p, globalAlpha) {
+      const enter = invLerp(0.13, 0.37, p);
+      const fade = 1 - easeOutExpo(invLerp(0.36, 0.52, p));
+      if (enter <= 0 || fade <= 0.002) return;
+
+      const reach = easeOutExpo(enter);
+      const strands = [
+        { side: -1, color: C.sage, amp: 24, freq: 0.028, w: 2.6, phase: 0 },
+        { side: -1, color: C.botanical, amp: 14, freq: 0.041, w: 1.4, phase: 1.4 },
+        { side: 1, color: C.brass, amp: 24, freq: 0.028, w: 2.6, phase: 0.7 },
+        { side: 1, color: C.copper, amp: 14, freq: 0.041, w: 1.4, phase: 2.1 },
+      ];
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      strands.forEach(s => {
+        const startX = s.side < 0 ? -20 : W + 20;
+        const endX = lerp(startX, cx, reach);
+        const steps = 44;
+
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          const x = lerp(startX, endX, t);
+          const env = Math.sin(t * Math.PI) * (1 - t * 0.45);
+          const wave = Math.sin(x * s.freq + p * 26 * -s.side + s.phase) * s.amp * unit * env;
+          const y = cy + wave;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = 0.62 * fade * globalAlpha;
+        ctx.lineWidth = s.w * unit;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Bright leading head
+        const headGrad = ctx.createRadialGradient(endX, cy, 0, endX, cy, 18 * unit);
+        headGrad.addColorStop(0, `rgba(239, 225, 188, ${(0.85 * fade * globalAlpha).toFixed(3)})`);
+        headGrad.addColorStop(1, 'rgba(239, 225, 188, 0)');
+        ctx.fillStyle = headGrad;
+        ctx.beginPath();
+        ctx.arc(endX, cy, 18 * unit, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    // Draw Sculpted 4-Layer Metallic S Emblem
+    function drawSEmblem(cx, cy, unit, p, timeSec, globalAlpha) {
+      const forge = invLerp(0.35, 0.63, p);
+      if (forge <= 0.001 || globalAlpha <= 0.002) return;
+
+      const scaleSpring = lerp(0.76, 1.0, springSnap(invLerp(0.35, 0.66, p)));
+      const emblemScale = unit * 0.64 * scaleSpring;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Helper to stroke partial S path
+      function traceS(progress) {
+        const count = Math.max(2, Math.floor(S_POINTS.length * clamp(progress)));
+        ctx.beginPath();
+        for (let i = 0; i < count; i++) {
+          const pt = S_POINTS[i];
+          if (i === 0) ctx.moveTo(pt.x * emblemScale, pt.y * emblemScale);
+          else ctx.lineTo(pt.x * emblemScale, pt.y * emblemScale);
+        }
+        return S_POINTS[count - 1];
+      }
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Layer 1: Deep Copper Shadow Bevel Rail
+      const l1 = easeOutExpo(invLerp(0.35, 0.59, p));
+      if (l1 > 0) {
+        ctx.save();
+        ctx.translate(2.5 * unit, 4 * unit);
+        traceS(l1);
+        ctx.strokeStyle = C.copper;
+        ctx.globalAlpha = 0.45 * globalAlpha;
+        ctx.lineWidth = 15 * emblemScale;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Layer 2: Ambient Additive Glow Bloom
+      const l2 = easeOutExpo(invLerp(0.36, 0.61, p));
+      if (l2 > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        traceS(l2);
+        ctx.strokeStyle = C.brass;
+        ctx.globalAlpha = 0.22 * globalAlpha;
+        ctx.lineWidth = 26 * emblemScale;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Layer 3: Sculpted Brushed Brass -> Botanical Sage Metallic Core
+      const tip = traceS(easeOutExpo(forge));
+      const bodyGrad = ctx.createLinearGradient(-52 * emblemScale, -74 * emblemScale, 52 * emblemScale, 76 * emblemScale);
+      bodyGrad.addColorStop(0.0, C.goldLight);
+      bodyGrad.addColorStop(0.35, C.brass);
+      bodyGrad.addColorStop(0.72, C.sage);
+      bodyGrad.addColorStop(1.0, C.botanical);
+      ctx.strokeStyle = bodyGrad;
+      ctx.globalAlpha = globalAlpha;
+      ctx.lineWidth = 12.2 * emblemScale;
+      ctx.stroke();
+
+      // Layer 4: Liquid Gold-Light Specular Filament
+      const l4 = easeOutExpo(invLerp(0.40, 0.65, p));
+      if (l4 > 0) {
+        ctx.save();
+        ctx.translate(-1.2 * unit, -1.2 * unit);
+        traceS(l4);
+        ctx.strokeStyle = C.bone;
+        ctx.globalAlpha = 0.62 * globalAlpha;
+        ctx.lineWidth = 2.6 * emblemScale;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Blazing Forge Spark at Leading Tip
+      if (forge < 0.99) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const sx = tip.x * emblemScale;
+        const sy = tip.y * emblemScale;
+        const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, 22 * unit);
+        sg.addColorStop(0, 'rgba(242, 233, 218, 1)');
+        sg.addColorStop(0.35, 'rgba(212, 154, 91, 0.72)');
+        sg.addColorStop(1, 'rgba(212, 154, 91, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 22 * unit, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 45-degree High-Speed Metallic Sheen Blade Sweep across the forged emblem
+      const sheenP = invLerp(0.56, 0.74, p);
+      if (sheenP > 0 && sheenP < 1) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const sweepX = lerp(-120 * unit, 120 * unit, easeInOutCubic(sheenP));
+        const grad = ctx.createLinearGradient(sweepX - 28 * unit, -90 * unit, sweepX + 28 * unit, 90 * unit);
+        grad.addColorStop(0, 'rgba(239, 225, 188, 0)');
+        grad.addColorStop(0.5, `rgba(242, 233, 218, ${(0.45 * Math.sin(sheenP * Math.PI) * globalAlpha).toFixed(3)})`);
+        grad.addColorStop(1, 'rgba(239, 225, 188, 0)');
+        ctx.strokeStyle = grad;
+        traceS(1);
+        ctx.lineWidth = 13 * emblemScale;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    const DURATION_MS = 3900;
+    let speedScale = 1.0;
+    let elapsedMs = 0;
+    let lastFrameTime = null;
+    let finishedNotified = false;
+    let rafId = null;
+
+    function updateBeatHud(p) {
+      if (isAndroidWebView || !beatLabel) return;
+      if (p < 0.17) beatLabel.textContent = 'BEAT 1 · IGNITION';
+      else if (p < 0.39) beatLabel.textContent = 'BEAT 2 · 3D COLLISION';
+      else if (p < 0.58) beatLabel.textContent = 'BEAT 3 · S-FORGE & EQ';
+      else if (p < 0.81) beatLabel.textContent = 'BEAT 4 · KINETIC TYPE';
+      else beatLabel.textContent = 'BEAT 5 · PUSH-THROUGH';
+    }
+
+    function renderFrame(p, timeSec) {
+      updateBeatHud(p);
+
+      const unit = Math.min(W, H) / 390;
+
+      // Beat 5 Cinema Push-Through Camera (scale 1.0 -> 1.38 + smooth dissolve to #0B100E)
+      const pushP = easeInExpo(invLerp(0.81, 1.0, p));
+      const camZoom = lerp(1.0, 1.38, pushP);
+      const globalAlpha = 1 - easeInOutCubic(invLerp(0.85, 1.0, p));
+
+      // Micro camera impact shake right on Beat 2 collision (p ~ 0.35 -> 0.44)
+      const shakeEnv = Math.max(0, 1 - invLerp(0.35, 0.44, p)) * (p >= 0.35 ? 1 : 0);
+      const shakeX = Math.sin(timeSec * 140) * 3.8 * unit * shakeEnv;
+      const shakeY = Math.cos(timeSec * 115) * 3.2 * unit * shakeEnv;
+
+      const cx = W * 0.5 + shakeX;
+      const cy = H * 0.435 + shakeY;
+
+      // 0. Base Obsidian Olive fill
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      // Apply global camera push-through zoom anchored at hero center
+      ctx.translate(W * 0.5, H * 0.435);
+      ctx.scale(camZoom, camZoom);
+      ctx.translate(-W * 0.5, -H * 0.435);
+
+      // 1. Volumetric Botanical & Brass Studio Atmosphere
+      const auraIn = easeOutExpo(invLerp(0.0, 0.25, p)) * globalAlpha;
+      if (auraIn > 0.002) {
+        const rad = 280 * unit * lerp(0.65, 1.18, easeOutQuint(p));
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+        g.addColorStop(0.0, `rgba(176, 213, 198, ${(0.18 * auraIn).toFixed(4)})`);
+        g.addColorStop(0.36, `rgba(212, 154, 91, ${(0.10 * auraIn).toFixed(4)})`);
+        g.addColorStop(0.68, `rgba(32, 55, 47, ${(0.08 * auraIn).toFixed(4)})`);
+        g.addColorStop(1.0, 'rgba(11, 16, 14, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(-W, -H, W * 3, H * 3);
+      }
+
+      // 2. Z-Warp 3D Bokeh Particle Field (high speed in Beat 1, calm float after Beat 2)
+      const warpSpeed = lerp(1.55, 0.14, easeOutExpo(invLerp(0.05, 0.48, p)));
+      const starVis = easeOutExpo(invLerp(0.02, 0.22, p)) * globalAlpha;
+      if (starVis > 0.002) {
+        ctx.save();
+        for (let i = 0; i < warpStars.length; i++) {
+          const s = warpStars[i];
+          const z = ((s.z - timeSec * warpSpeed * 0.55) % 1.9 + 1.9) % 1.9 + 0.12;
+          const prevZ = z + warpSpeed * 0.085;
+          const sx = cx + (s.x / z) * 210 * unit;
+          const sy = cy + (s.y / z) * 210 * unit;
+          const px = cx + (s.x / prevZ) * 210 * unit;
+          const py = cy + (s.y / prevZ) * 210 * unit;
+
+          const depthAlpha = clamp((1.95 - z) / 1.8, 0, 1) * starVis;
+          const col = s.hue === 'brass' ? C.brass : (s.hue === 'gold' ? C.goldLight : C.sage);
+
+          if (warpSpeed > 0.35) {
+            // Motion-blur Z-streak
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(sx, sy);
+            ctx.strokeStyle = col;
+            ctx.globalAlpha = depthAlpha * 0.52;
+            ctx.lineWidth = (s.size * 0.7 / z) * unit;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, (s.bokeh ? s.size * 1.9 : s.size * 0.75) * (0.7 / z) * unit, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.globalAlpha = depthAlpha * (s.bokeh ? 0.16 : 0.65);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 3. Beat 1 Anamorphic Horizontal Brass Laser Blade Ignition
+      const flareIn = easeOutExpo(invLerp(0.0, 0.12, p));
+      const flareOut = 1 - easeOutExpo(invLerp(0.11, 0.30, p));
+      const flareAlpha = flareIn * flareOut * globalAlpha;
+      if (flareAlpha > 0.003) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const halfW = W * 0.56 * easeOutExpo(invLerp(0.0, 0.16, p));
+        const lg = ctx.createLinearGradient(cx - halfW, cy, cx + halfW, cy);
+        lg.addColorStop(0, 'rgba(176, 213, 198, 0)');
+        lg.addColorStop(0.28, `rgba(176, 213, 198, ${(0.35 * flareAlpha).toFixed(3)})`);
+        lg.addColorStop(0.5, `rgba(242, 233, 218, ${(0.95 * flareAlpha).toFixed(3)})`);
+        lg.addColorStop(0.72, `rgba(212, 154, 91, ${(0.45 * flareAlpha).toFixed(3)})`);
+        lg.addColorStop(1, 'rgba(212, 154, 91, 0)');
+
+        ctx.fillStyle = lg;
+        ctx.fillRect(cx - halfW, cy - 1.5 * unit, halfW * 2, 3 * unit);
+
+        // Soft vertical anamorphic bloom
+        const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 95 * unit);
+        bg.addColorStop(0, `rgba(239, 225, 188, ${(0.55 * flareAlpha).toFixed(3)})`);
+        bg.addColorStop(0.45, `rgba(212, 154, 91, ${(0.18 * flareAlpha).toFixed(3)})`);
+        bg.addColorStop(1, 'rgba(212, 154, 91, 0)');
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 95 * unit, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 4. True 3D Gyroscope Rings — BACK HALF (drawn behind medallion)
+      const ringEnter = springSnap(invLerp(0.14, 0.46, p));
+      const ringAlpha = easeOutQuint(invLerp(0.14, 0.30, p)) * globalAlpha;
+      const r1Rx = lerp(1.35, 0.42, ringEnter) + Math.sin(timeSec * 0.9) * 0.08;
+      const r1Ry = lerp(-1.2, 0.28, ringEnter) + timeSec * 0.42;
+      const r2Rx = lerp(-1.4, -0.35, ringEnter) + Math.cos(timeSec * 0.8) * 0.07;
+      const r2Ry = lerp(1.3, -0.32, ringEnter) - timeSec * 0.36;
+      const r3Rx = lerp(0.9, 0.14, ringEnter);
+      const r3Ry = lerp(-0.8, 0.12, ringEnter) + timeSec * 0.24;
+
+      if (ringAlpha > 0.002) {
+        draw3DRingHalf(cx, cy, 128 * unit * ringEnter, r1Rx, r1Ry, 0.25, C.brass, 1.8 * unit, 0.52 * ringAlpha, false, timeSec * 1.4);
+        draw3DRingHalf(cx, cy, 108 * unit * ringEnter, r2Rx, r2Ry, -0.4, C.sage, 1.5 * unit, 0.48 * ringAlpha, false, -timeSec * 1.1);
+        draw3DRingHalf(cx, cy, 146 * unit * ringEnter, r3Rx, r3Ry, 0.6, C.divider, 1.1 * unit, 0.38 * ringAlpha, false, timeSec * 0.8);
+      }
+
+      // 5. Beat 2 Opposing Harmonic Ribbons + Collision Shockwave & Sparks
+      drawHarmonicRibbons(cx, cy, unit, p, globalAlpha);
+
+      const impactP = invLerp(0.35, 0.62, p);
+      if (impactP > 0 && impactP < 1 && globalAlpha > 0.002) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        // 3 staggered shockwave ripples
+        [0, 0.04, 0.08].forEach((d, idx) => {
+          const sp = easeOutExpo(invLerp(0.35 + d, 0.62 + d, p));
+          if (sp <= 0 || sp >= 1) return;
+          const r = lerp(12 * unit, (175 + idx * 32) * unit, sp);
+          const a = (1 - sp) * (idx === 0 ? 0.65 : 0.32) * globalAlpha;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.strokeStyle = idx === 1 ? C.sage : C.goldLight;
+          ctx.globalAlpha = a;
+          ctx.lineWidth = lerp(3.4, 0.7, sp) * unit;
+          ctx.stroke();
+        });
+
+        // Radial impact spark burst
+        for (let i = 0; i < impactSparks.length; i++) {
+          const sk = impactSparks[i];
+          const sp = easeOutExpo(invLerp(0.35 + sk.delay, 0.58 + sk.delay, p));
+          if (sp <= 0 || sp >= 1) continue;
+          const dist = sp * sk.speed * unit;
+          const x1 = cx + Math.cos(sk.angle) * dist;
+          const y1 = cy + Math.sin(sk.angle) * dist;
+          const x2 = cx + Math.cos(sk.angle) * Math.max(0, dist - sk.len * unit * (1 - sp * 0.6));
+          const y2 = cy + Math.sin(sk.angle) * Math.max(0, dist - sk.len * unit * (1 - sp * 0.6));
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x1, y1);
+          ctx.strokeStyle = sk.brass ? C.goldLight : C.sage;
+          ctx.globalAlpha = (1 - sp) * 0.85 * globalAlpha;
+          ctx.lineWidth = 1.6 * unit;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 6. Beat 3 Circular 56-Bar Master-Bus Acoustic EQ Corona + Vinyl Medallion
+      const discP = springSnap(invLerp(0.35, 0.56, p));
+      const discAlpha = easeOutQuint(invLerp(0.34, 0.45, p)) * globalAlpha;
+      if (discAlpha > 0.002) {
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // 56 radial precision EQ bars around outer perimeter
+        const eqPulse = Math.sin(clamp(invLerp(0.37, 0.60, p)) * Math.PI);
+        const eqIdle = 0.25 + 0.14 * Math.sin(timeSec * 3.2);
+        const barBaseR = 76 * unit * discP;
+        for (let i = 0; i < eqSeeds.length; i++) {
+          const ang = (i / eqSeeds.length) * Math.PI * 2 - Math.PI / 2;
+          const seed = eqSeeds[i];
+          const dyn = 0.5 + 0.5 * Math.sin(timeSec * seed.freq + seed.phase);
+          const barLen = (4 + (seed.base * (eqPulse * 24 + eqIdle * 10) * dyn)) * unit;
+          const x0 = Math.cos(ang) * barBaseR;
+          const y0 = Math.sin(ang) * barBaseR;
+          const x1 = Math.cos(ang) * (barBaseR + barLen);
+          const y1 = Math.sin(ang) * (barBaseR + barLen);
+
+          ctx.beginPath();
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(x1, y1);
+          ctx.strokeStyle = i % 4 === 0 ? C.brass : C.sage;
+          ctx.globalAlpha = (0.34 + eqPulse * 0.45) * discAlpha;
+          ctx.lineWidth = 1.65 * unit;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+
+        // Etched Obsidian Vinyl Medallion Core
+        const rDisc = 68 * unit * discP;
+        const dg = ctx.createRadialGradient(-16 * unit, -18 * unit, 4 * unit, 0, 0, rDisc);
+        dg.addColorStop(0, '#20372F');
+        dg.addColorStop(0.65, '#111713');
+        dg.addColorStop(1, '#0B100E');
+        ctx.globalAlpha = 0.96 * discAlpha;
+        ctx.beginPath();
+        ctx.arc(0, 0, rDisc, 0, Math.PI * 2);
+        ctx.fillStyle = dg;
+        ctx.fill();
+
+        // Subtle vinyl micro-grooves inside medallion
+        for (let g = 1; g <= 6; g++) {
+          ctx.beginPath();
+          ctx.arc(0, 0, rDisc * (0.46 + g * 0.08), 0, Math.PI * 2);
+          ctx.strokeStyle = g % 2 === 0 ? 'rgba(176, 213, 198, 0.09)' : 'rgba(239, 225, 188, 0.06)';
+          ctx.lineWidth = 0.8 * unit;
+          ctx.stroke();
+        }
+
+        // Brushed Warm Brass Medallion Rim
+        ctx.beginPath();
+        ctx.arc(0, 0, rDisc, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(212, 154, 91, 0.65)';
+        ctx.lineWidth = 1.3 * unit;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // 7. Sculpted 4-Layer Metallic S Emblem
+      drawSEmblem(cx, cy, unit, p, timeSec, globalAlpha);
+
+      // 8. True 3D Gyroscope Rings — FRONT HALF (true depth occlusion OVER emblem!)
+      if (ringAlpha > 0.002) {
+        draw3DRingHalf(cx, cy, 128 * unit * ringEnter, r1Rx, r1Ry, 0.25, C.brass, 2.0 * unit, 0.72 * ringAlpha, true, timeSec * 1.4);
+        draw3DRingHalf(cx, cy, 108 * unit * ringEnter, r2Rx, r2Ry, -0.4, C.sage, 1.7 * unit, 0.68 * ringAlpha, true, -timeSec * 1.1);
+        draw3DRingHalf(cx, cy, 146 * unit * ringEnter, r3Rx, r3Ry, 0.6, C.goldLight, 1.15 * unit, 0.42 * ringAlpha, true, timeSec * 0.8);
+      }
+
+      // 9. Beat 4 Masked Kinetic Typography ("SURO") + Audio Deck Micro-HUD
+      const typeBase = invLerp(0.54, 0.82, p);
+      if (typeBase > 0.001 && globalAlpha > 0.002) {
+        const wordY = cy + 142 * unit;
+        const fontSize = Math.round(35 * unit);
+        const letters = ['S', 'U', 'R', 'O'];
+        const trackP = easeOutQuint(invLerp(0.55, 0.78, p));
+        const tracking = lerp(22 * unit, 9.5 * unit, trackP);
+
+        ctx.save();
+        ctx.font = `700 ${fontSize}px Georgia, "Times New Roman", serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Clip mask box so letters slide cleanly out of thin air (After Effects track matte)
+        ctx.beginPath();
+        ctx.rect(cx - 170 * unit, wordY - 26 * unit, 340 * unit, 52 * unit);
+        ctx.clip();
+
+        const widths = letters.map(ch => ctx.measureText(ch).width);
+        const totalW = widths.reduce((a, b) => a + b, 0) + tracking * (letters.length - 1);
+        let curX = cx - totalW / 2;
+
+        for (let i = 0; i < letters.length; i++) {
+          const lp = invLerp(0.54 + i * 0.032, 0.72 + i * 0.032, p);
+          const easeL = easeOutBack(lp);
+          const yOff = lerp(34 * unit, 0, clamp(easeL, 0, 1.12));
+          const sy = lerp(1.22, 1.0, easeOutQuint(lp));
+          const lx = curX + widths[i] / 2;
+
+          if (lp > 0) {
+            ctx.save();
+            ctx.translate(lx, wordY + yOff);
+            ctx.scale(1, sy);
+            ctx.globalAlpha = clamp(lp * 1.4, 0, 1) * globalAlpha;
+
+            const tGrad = ctx.createLinearGradient(0, -18 * unit, 0, 18 * unit);
+            tGrad.addColorStop(0, C.goldLight);
+            tGrad.addColorStop(0.55, C.bone);
+            tGrad.addColorStop(1, C.sage);
+            ctx.fillStyle = tGrad;
+            ctx.fillText(letters[i], 0, 0);
+            ctx.restore();
+          }
+          curX += widths[i] + tracking;
+        }
+        ctx.restore();
+
+        // Sweeping Brass Rule + Flanking Live Mini-EQ HUD Ticks
+        const hudP = easeOutExpo(invLerp(0.62, 0.80, p));
+        if (hudP > 0.002) {
+          const ruleY = wordY + 28 * unit;
+          const halfRule = 64 * unit * hudP;
+          const rg = ctx.createLinearGradient(cx - halfRule, ruleY, cx + halfRule, ruleY);
+          rg.addColorStop(0, 'rgba(212, 154, 91, 0)');
+          rg.addColorStop(0.25, `rgba(212, 154, 91, ${(0.55 * globalAlpha).toFixed(3)})`);
+          rg.addColorStop(0.5, `rgba(239, 225, 188, ${(0.9 * globalAlpha).toFixed(3)})`);
+          rg.addColorStop(0.75, `rgba(176, 213, 198, ${(0.55 * globalAlpha).toFixed(3)})`);
+          rg.addColorStop(1, 'rgba(176, 213, 198, 0)');
+          ctx.strokeStyle = rg;
+          ctx.lineWidth = 1.2 * unit;
+          ctx.beginPath();
+          ctx.moveTo(cx - halfRule, ruleY);
+          ctx.lineTo(cx + halfRule, ruleY);
+          ctx.stroke();
+
+          // Flanking 4-bar studio meter ticks
+          ctx.save();
+          ctx.globalAlpha = 0.65 * hudP * globalAlpha;
+          [-1, 1].forEach(side => {
+            for (let b = 0; b < 4; b++) {
+              const bx = cx + side * (78 + b * 5.5) * unit;
+              const bh = (3 + 5 * Math.abs(Math.sin(timeSec * 6.5 + b * 1.1 + side))) * unit;
+              ctx.fillStyle = b === 0 ? C.brass : C.sage;
+              ctx.fillRect(bx - 1 * unit, ruleY - bh * 0.5, 2 * unit, bh);
+            }
+          });
+          ctx.restore();
+
+          // Tagline cascade
+          const subP = easeOutQuint(invLerp(0.66, 0.82, p));
+          if (subP > 0.002) {
+            ctx.save();
+            ctx.globalAlpha = 0.82 * subP * globalAlpha;
+            ctx.font = `600 ${Math.round(10 * unit)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+            ctx.fillStyle = C.sage;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const tag = 'FEEL  EVERY  FREQUENCY';
+            ctx.fillText(tag, cx, ruleY + 20 * unit);
+            ctx.restore();
+          }
+        }
+      }
+
+      ctx.restore(); // end camera zoom
+
+      // 10. Beat 5 Warm Center Bloom during Push-Through
+      if (pushP > 0.01 && pushP < 0.99) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        const bloomAlpha = Math.sin(pushP * Math.PI) * 0.28;
+        const bg = ctx.createRadialGradient(W * 0.5, H * 0.435, 0, W * 0.5, H * 0.435, 240 * unit);
+        bg.addColorStop(0, `rgba(239, 225, 188, ${bloomAlpha.toFixed(4)})`);
+        bg.addColorStop(0.5, `rgba(176, 213, 198, ${(bloomAlpha * 0.45).toFixed(4)})`);
+        bg.addColorStop(1, 'rgba(11, 16, 14, 0)');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+
+      // 11. Subtle Cinema Film Grain
+      if (grainPattern) {
+        ctx.save();
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+    }
+
+    function tick(now) {
+      if (lastFrameTime === null) lastFrameTime = now;
+      const dt = Math.min(50, now - lastFrameTime) * speedScale;
+      lastFrameTime = now;
+      elapsedMs += dt;
+
+      const p = clamp(elapsedMs / DURATION_MS, 0, 1);
+      renderFrame(p, elapsedMs / 1000);
+
+      if (p < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else if (!finishedNotified) {
+        finishedNotified = true; window.dispatchEvent(new Event("suro-done"));
+        renderFrame(1, DURATION_MS / 1000);
+        if (isAndroidWebView) {
+          setTimeout(() => {
+            if (window.SuroIntroBridge && window.SuroIntroBridge.onIntroFinished) {
+              window.SuroIntroBridge.onIntroFinished();
+            }
+          }, 100);
+        }
+      }
+    }
+
+    window.startSuroIntro = function() {
+      if (rafId) cancelAnimationFrame(rafId);
+      resizeCanvas();
+      initScene();
+      elapsedMs = 0;
+      lastFrameTime = null;
+      finishedNotified = false;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    if (!isAndroidWebView) {
+      replayBtn.addEventListener('click', () => window.startSuroIntro());
+      slowBtn.addEventListener('click', () => {
+        speedScale = speedScale === 1.0 ? 0.5 : 1.0;
+        slowBtn.classList.toggle('active', speedScale === 0.5);
+        slowBtn.textContent = speedScale === 0.5 ? '0.5x ON' : '0.5x';
+        window.startSuroIntro();
+      });
+    }
+
+    function bootWhenSized() {
+      resizeCanvas();
+      if (W > 0 && H > 0) {
+        if (!rafId) window.startSuroIntro();
+      } else {
+        setTimeout(bootWhenSized, 30);
+      }
+    }
+    bootWhenSized();
+  
+}
+</script>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* intro */
+const intro=$('#intro');let booted=false,timer,onDone=()=>{};
+function close(){clearTimeout(timer);intro.classList.add('off');onDone()}
+function play(){intro.classList.remove('off');booted?window.startSuroIntro():bootIntro();booted=true;clearTimeout(timer);timer=setTimeout(close,8000)}
+addEventListener('suro-done',()=>setTimeout(close,500));
+$('#skip').onclick=close;$('#again').onclick=()=>{scrollTo({top:0,behavior:'instant'});play()};
+
+/* GitHub live release connector */
+const API='https://api.github.com/repos/Anshul8585/suro-releases/releases/latest';
+function apply(d){
+  if(!d||!d.tag_name)return false;
+  $('#ver').textContent=d.tag_name;
+  if(d.html_url)$$('[data-rel]').forEach(a=>a.href=d.html_url);
+  [['apk'],['ipa']].forEach(([x])=>{
+    const f=(d.assets||[]).find(a=>a.name.toLowerCase().endsWith('.'+x));
+    $$('[data-'+x+']').forEach(a=>a.href=f?f.browser_download_url:(d.html_url||a.href));
+    $$('[data-'+x+'m]').forEach(m=>m.textContent=f?f.name+', '+(f.size/1048576).toFixed(1)+' MB':'Not in this release, see release page');
+  });
+  const when=d.published_at?new Date(d.published_at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
+  $('#date').textContent=d.tag_name+(when?', released '+when:'');
+  $('#notes').textContent=(d.body||'').replace(/\[FORCE\]/gi,'').replace(/^#+\s*|\*\*/gm,'').trim();
+  return true;
+}
+async function syncLiveRelease(){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+  try{
+    const r=await fetch(API,{headers:{Accept:'application/vnd.github+json'},signal:c.signal});
+    if(!r.ok)throw new Error(r.status);
+    const d=await r.json();
+    if(apply(d))try{localStorage.setItem('suroRel',JSON.stringify(d))}catch(e){}
+  }catch(e){
+    let old;try{old=JSON.parse(localStorage.getItem('suroRel'))}catch(x){}
+    if(!apply(old))$('#date').textContent='Live details are unavailable right now. The download buttons still work.';
+  }finally{clearTimeout(t)}
+}
+syncLiveRelease();
+
+/* copy feed */
+let tt;const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2200)};
+function legacy(s){const a=document.createElement('textarea');a.value=s;a.readOnly=true;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,s.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
+$('#copy').onclick=async()=>{const s=$('#feed').textContent;let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch(e){ok=legacy(s)}toast(ok?'Feed URL copied':'Press and hold the URL to copy')};
+
+/* scroll */
+const secs=$$('section'),lines=$$('.ly li'),eq=$$('.eq input');
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.12});secs.forEach(s=>io.observe(s));
+let target=0;
+function onScroll(){
+  const m=scrollY+innerHeight/2;let v=0;
+  for(let i=0;i<4;i++){const a=secs[i].offsetTop+secs[i].offsetHeight/2,b=secs[i+1].offsetTop+Math.min(secs[i+1].offsetHeight,innerHeight)/2;if(m>a)v=i+Math.min(1,(m-a)/(b-a))}
+  target=v;
+  $('#bar').style.transform='scaleX('+scrollY/Math.max(1,document.body.scrollHeight-innerHeight)+')';
+}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+setInterval(()=>{const k=Math.floor(Date.now()/1600)%4;lines.forEach((l,i)=>l.classList.toggle('a',i===k))},400);
+
+/* 3D: one particle S that morphs S > wave > EQ > ring > S */
+(function scene3d(){
+  if(!window.THREE)return;
+  let R;try{R=new THREE.WebGLRenderer({canvas:$('#gl'),alpha:true,antialias:false})}catch(e){return}
+  const small=innerWidth<760,N=small?3800:11000;
+  const S=[[46,-56,24,-78,-36,-74,-45,-40],[-45,-40,-53,-11,-16,-3,8,5],[8,5,43,16,53,44,32,65],[32,65,10,86,-35,74,-49,47]];
+  const P=new Float32Array(N*3),W=P.slice(),E=P.slice(),O=P.slice(),X=P.slice(),F=new Float32Array(N),rnd=()=>Math.random()-.5;
+  for(let i=0;i<N;i++){
+    const u=Math.random(),j=i*3,s=Math.min(3,u*4|0),t=u*4-s,q=1-t,c=S[s];
+    const bz=k=>q*q*q*c[k]+3*q*q*t*c[k+2]+3*q*t*t*c[k+4]+t*t*t*c[k+6];
+    F[i]=u;const tw=u*14,w=rnd()*1.5,th=rnd()*.25;
+    P.set([bz(0)/22+Math.cos(tw)*w+rnd()*.15,-bz(1)/22+th,Math.sin(tw)*w+rnd()*.15],j);
+    W.set([(u-.5)*11,(Math.random()*5|0)*.18-.36,rnd()*2.4],j);
+    const bar=i%5,f=Math.random();
+    E.set([(bar-2)*1.25+rnd()*.7,f,rnd()*.7],j);
+    const a=u*6.283,r=2.9+rnd()*.5*Math.random();
+    O.set([Math.cos(a)*r,Math.sin(a)*r,rnd()*.5],j);
+    X.set([rnd()*26,rnd()*20,rnd()*16],j);
+  }
+  const g=new THREE.BufferGeometry();
+  [['position',P],['w',W],['e',E],['o',O],['x',X]].forEach(([n,a])=>g.setAttribute(n,new THREE.BufferAttribute(a,3)));
+  g.setAttribute('u',new THREE.BufferAttribute(F,1));
+  const U={rc:{value:new THREE.Vector2()},rt:{value:99},asp:{value:1},z:{value:1},al:{value:.85},s:{value:0},t:{value:0},a:{value:0},k:{value:0},px:{value:1},m:{value:new THREE.Vector2(99,99)},q:{value:[7,5,4,6,8]}};
+  const mat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`attribute vec3 w,e,o,x;attribute float u;uniform float s,t,a,k,px,q[5],rt,asp,z;uniform vec2 rc;uniform vec2 m;varying vec3 col;
+  void main(){
+    vec3 A=position;
+    vec3 B=w;B.y+=sin(w.x*1.6+t*2.)*cos(w.x*.45-t)*1.3;
+    int i=int(floor((e.x+.45)/1.25+2.));
+    float h=i<1?q[0]:i<2?q[1]:i<3?q[2]:i<4?q[3]:q[4];
+    vec3 C=vec3(e.x,e.y*h*.52*(.9+.1*sin(t*3.+e.x*2.))-2.4,e.z);
+    float ang=t*.25,cs=cos(ang),sn=sin(ang);
+    vec3 D=vec3(o.x*cs-o.y*sn,o.x*sn+o.y*cs,o.z);
+    vec3 p=mix(A,B,smoothstep(0.,1.,s));
+    p=mix(p,C,smoothstep(1.,2.,s));p=mix(p,D,smoothstep(2.,3.,s));p=mix(p,A,smoothstep(3.,4.,s));
+    p+=sin(fract(s)*3.1416)*x*.07;
+    p=mix(x,p,a);
+    p+=normalize(x)*k*(.5+fract(x.x));
+    vec4 v=modelViewMatrix*vec4(p,1.);
+    vec4 c=projectionMatrix*v;
+    vec2 d=c.xy/c.w-m;float f=smoothstep(.3,0.,length(d));
+    c.xy+=normalize(d+.0001)*f*.09*c.w;
+    vec2 rd=c.xy/c.w-rc;rd.x*=asp;float rw=exp(-pow((length(rd)-rt*1.6)*9.,2.))*exp(-rt*2.5);
+    c.xy+=normalize(rd+.0001)*rw*.04*c.w;float fl=pow(fract(u*2.-t*.35),10.);
+    gl_Position=c;
+    gl_PointSize=z*(1.+fl*1.4+rw*2.)*px*(1.+fract(x.y*7.)*1.8+f*2.)*(14./-v.z);
+    col=mix(vec3(.69,.84,.78),vec3(.83,.6,.36),smoothstep(-3.,3.,p.y+sin(t*.5+p.x)));
+    col+=f*.35+rw*.6+fl*.55;
+  }`,
+  fragmentShader:`varying vec3 col;uniform float al;
+  void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;gl_FragColor=vec4(col,smoothstep(.5,.05,d)*al);}`});
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(45,1,.1,100),pts=new THREE.Points(g,mat);
+  cam.position.z=13;pts.frustumCulled=false;const G=new THREE.Group(),glow=new THREE.Points(g,new THREE.ShaderMaterial({uniforms:Object.assign({},U,{z:{value:5},al:{value:.045}}),vertexShader:mat.vertexShader,fragmentShader:mat.fragmentShader,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  glow.frustumCulled=false;G.add(pts);if(!small)G.add(glow);scene.add(G);
+  const rings=[3.6,4.3,5].map((rad,i)=>{const v=[];for(let n=0;n<128;n++){const q=n/128*6.283;v.push(new THREE.Vector3(Math.cos(q)*rad,Math.sin(q)*rad,0))}
+    const l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(v),new THREE.LineBasicMaterial({color:i%2?0xB0D5C6:0xD49A5B,transparent:true,opacity:.28,blending:THREE.AdditiveBlending}));l.rotation.set(i*1.1+.8,i*.7,0);G.add(l);return l});
+  const sp=new Float32Array((small?400:900)*3);for(let i=0;i<sp.length;i+=3)sp.set([rnd()*30,rnd()*22,rnd()*30],i);
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+  scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xEFE1BC,size:.05,transparent:true,opacity:.6})));
+  let ly=scrollY,vel=0,down;
+  let w,h,mx=0,my=0,cap=2,slow=0;
+  function size(){if(w===innerWidth&&Math.abs(innerHeight-h)<160)return;w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio,small?1.25:1.5,cap);R.setPixelRatio(d);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();U.px.value=d*(w<760?1.1:1.3);onScroll()}
+  addEventListener('resize',size);size();
+  const move=e=>{mx=e.clientX/w*2-1;my=1-e.clientY/h*2;U.m.value.set(mx,my)};
+  addEventListener('pointermove',move,{passive:true});
+  addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+  addEventListener('pointerup',e=>{
+    if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<10&&!e.target.closest('a,button,input,label')){move(e);U.rc.value.set(mx,my);U.rt.value=0;const d=document.createElement('div');d.className='rip';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),700)}
+    if(e.pointerType==='touch')U.m.value.set(99,99)});
+  onDone=()=>{U.a.value=0};
+  if(reduce){U.a.value=1}
+  let last=0;
+  (function loop(ms){
+    requestAnimationFrame(loop);
+    if(!intro.classList.contains('off'))return;
+    const dt=Math.min(.05,(ms-last)/1000||0);last=ms;
+    if(cap>1&&ms>4000){slow=slow*.95+(dt>.028?.05:0);if(slow>.6){cap=1;w=0;size()}}
+    const ease=r=>1-Math.exp(-r*dt);
+    U.s.value+=(target-U.s.value)*(reduce?1:ease(5));
+    if(!reduce){U.t.value+=dt;U.a.value+=(1-U.a.value)*ease(2);U.k.value*=Math.exp(-3*dt)}
+    eq.forEach((el,i)=>U.q.value[i]+=(el.value-U.q.value[i])*ease(8));
+    const s=U.s.value,narrow=w<760;
+    const fit=narrow?Math.min(.5,w/h*1.15):1;
+    const side=[1,-1,1,-1,1];const i=Math.min(3,s|0),f=s-i;
+    const x=narrow?0:(side[i]+(side[i+1]-side[i])*f*f*(3-2*f))*3.1;
+    const done=Math.max(0,s-3);
+    G.position.set(x,narrow?2.6:0,0);
+    G.scale.setScalar(fit);
+    vel+=(Math.min(1,Math.abs(scrollY-ly)/50)-vel)*ease(6);ly=scrollY;
+    if(!reduce){U.rt.value+=dt;
+      for(let n=2;n<sp.length;n+=3){sp[n]+=(.8+vel*30)*dt;if(sp[n]>12)sp[n]-=30}sg.attributes.position.needsUpdate=true;
+      rings.forEach((l,n)=>{l.rotation.x+=dt*(.15+n*.07+vel*2);l.rotation.y+=dt*(.2-n*.05+vel)});
+      cam.position.z=13-vel*1.6}
+    U.asp.value=w/h;
+    pts.rotation.y=reduce?0:Math.sin(U.t.value*.4)*.35*(s>.5&&s<2.5?.4:1)+mx*.3;
+    pts.rotation.x=-my*.15;
+    $('#gl').style.opacity=1-done*.7;
+    glow.rotation.copy(pts.rotation);
+    R.render(scene,cam);
+  })(0);
+})();
+
+let seen=false;try{seen=sessionStorage.getItem('suroIntro');sessionStorage.setItem('suroIntro','1')}catch(e){}
+if(!seen&&!reduce)play();
+})();
+</script>
+<script>
+(()=>{
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.querySelectorAll('h1,h2').forEach(h=>{let n=0;h.setAttribute('aria-label',h.textContent);
+h.innerHTML=h.innerHTML.split(/(<br>|\s+)/).map(w=>w==='<br>'||!w.trim()?w:'<span class="wd" aria-hidden="true">'+[...w].map(c=>'<i style="--n:'+n+++'">'+c+'</i>').join('')+'</span>').join('')});
+const S=[...document.querySelectorAll('section')].map((s,i)=>{const b=document.createElement('div');b.className='big';b.setAttribute('aria-hidden','true');b.textContent=['SURO','LYRICS','SOUND','OFFLINE','GET IT'][i];s.prepend(b);return{s,b,c:s.querySelector('.c'),d:0}});
+if(!reduce)(function f(){requestAnimationFrame(f);const H=innerHeight;S.forEach(o=>{const r=o.s.getBoundingClientRect();if(r.bottom<-H||r.top>2*H)return;
+const d=Math.max(-1,Math.min(1,(r.top+Math.min(r.height,H)/2-H/2)/H));o.d+=(d-o.d)*.12;const v=o.d;
+o.b.style.transform='translateX(calc(-50% + '+v*60+'vw))';
+if(o.s.id!=='dl'){o.c.style.transform='perspective(900px) translate3d(0,'+v*90+'px,'+-Math.abs(v)*220+'px) rotateX('+-v*28+'deg)';o.c.style.opacity=1-Math.min(1,v*v*1.6)}})})();
+document.querySelectorAll('.panel').forEach(p=>{p.onpointermove=e=>{const r=p.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;p.style.setProperty('--x',x+'px');p.style.setProperty('--y',y+'px');if(e.pointerType==='mouse'&&!reduce)p.style.transform='perspective(700px) rotateY('+(x/r.width-.5)*9+'deg) rotateX('+(.5-y/r.height)*9+'deg)'};p.onpointerleave=()=>p.style.transform=''});
+})();
+</script>
+<script>
+(()=>{
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,sec=[...document.querySelectorAll('section')];
+const make=(tag,cls,html)=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html||'';e.setAttribute('aria-hidden','true');return e};
+for(let i=0;i<10;i++){const n=make('span','nt',i%2?'♪':'♫');n.style.cssText='left:'+(i*10+3)+'%;font-size:'+(16+i*7%20)+'px;animation-duration:'+(9+i*3%8)+'s;animation-delay:-'+i*1.7+'s';document.body.appendChild(n)}
+const words='No ads ✦ Synced lyrics ✦ 5-band EQ ✦ Offline vault ✦ In-app updates ✦ '.repeat(3);
+[0,2,3].forEach((s,i)=>sec[s].after(make('div','rb'+(i%2?' al':''),'<div>'+words+'</div><div>'+words+'</div>')));
+sec.slice(0,4).forEach(s=>{const b=make('div','bars');for(let i=0;i<24;i++){const x=make('b','');x.style.animationDelay='-'+(i*.37%1.8)+'s';b.appendChild(x)}s.appendChild(b)});
+const off=sec[3].querySelector('.c');off.prepend(make('div','vinyl','<span>S</span>'));
+for(let i=0;i<3;i++){const v=make('div','sv','<i></i>');v.firstChild.style.animationDelay=i*.4+'s';off.appendChild(v)}
+const eq=[...document.querySelectorAll('.eq input')];let touched=false;
+eq.forEach(e=>{e.step='any';e.addEventListener('pointerdown',()=>touched=true);e.addEventListener('keydown',()=>touched=true)});
+if(!reduce)setInterval(()=>{if(!touched&&sec[2].classList.contains('on'))eq.forEach((e,i)=>e.value=5.5+3.5*Math.sin(Date.now()/350+i*1.1))},60);
+})();
+</script>
+</body>
+</html>
