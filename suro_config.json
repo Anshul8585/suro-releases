@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "minRecommendedVersion": "14.2.0",
+  "announcementBanner": "",
+  "features": {
+    "audio16DEnabled": true,
+    "buddyEnabled": true,
+    "cassetteDeckEnabled": true,
+    "storyShareEnabled": true
+  },
+  "audio16D": {
+    "enabled": true,
+    "sideGainMultiplier": 1.0,
+    "subGainMultiplier": 1.0,
+    "reflectionMultiplier": 1.0,
+    "airMultiplier": 1.0,
+    "orbitEnabled": true,
+    "orbitSpeedHz": 0.145,
+    "orbitDepth": 0.85
+  },
+  "buddy": {
+    "enabled": true,
+    "dailyCapOverride": null,
+    "liveMessages": []
+  }
+}
