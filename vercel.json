@@ -1,0 +1,13 @@
+{
+  "headers": [{ "source": "/.well-known/assetlinks.json", "headers": [{ "key": "Content-Type", "value": "application/json" }] }],
+  "rewrites": [
+    { "source": "/watch", "destination": "/index.html" },
+    { "source": "/playlist", "destination": "/index.html" },
+    { "source": "/party", "destination": "/index.html" },
+    { "source": "/listen", "destination": "/index.html" },
+    { "source": "/browse/(.*)", "destination": "/index.html" },
+    { "source": "/channel/(.*)", "destination": "/index.html" },
+    { "source": "/album/(.*)", "destination": "/index.html" },
+    { "source": "/artist/(.*)", "destination": "/index.html" }
+  ]
+}
